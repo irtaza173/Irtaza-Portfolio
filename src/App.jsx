@@ -8,6 +8,7 @@ import OpenSource from './components/OpenSource';
 import TechStack from './components/TechStack';
 import Education from './components/Education';
 import Contact from './components/Contact';
+import Services from './components/Services';
 import Footer from './components/Footer';
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
         <Projects />
         <TechStack />
         <Education />
+        <Services />
         <Contact />
       </main>
       <Footer />

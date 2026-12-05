@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiExternalLink, FiGithub } from 'react-icons/fi';
-import { openSource, personalInfo } from '../data/resume';
-
-const FILTERS = ['All', 'React', 'Angular', 'Next.js', '.NET'];
+import { FiExternalLink, FiGithub, FiStar } from 'react-icons/fi';
+import { personalInfo } from '../data/resume';
+import { useProjects } from '../hooks/useProjects';
 
 export default function OpenSource() {
+  const { projects, source } = useProjects();
   const [filter, setFilter] = useState('All');
+  const filters = useMemo(() => ['All', ...new Set(projects.map((p) => p.stack))], [projects]);
   const list = useMemo(
-    () => (filter === 'All' ? openSource : openSource.filter((p) => p.stack === filter)),
-    [filter],
+    () => (filter === 'All' ? projects : projects.filter((p) => p.stack === filter)),
+    [filter, projects],
   );
-  const liveCount = openSource.filter((p) => p.live).length;
+  const liveCount = projects.filter((p) => p.live).length;
 
   return (
     <section id="projects" className="py-24 px-6">
@@ -26,11 +27,12 @@ export default function OpenSource() {
             <p className="section-label mb-3">Things I've built</p>
             <h2 className="heading-lg mb-3">Projects</h2>
             <p style={{ color: 'var(--text-muted)' }}>
-              {openSource.length} open-source projects, {liveCount} with live demos. Every one has its code on GitHub.
+              {projects.length} open-source projects, {liveCount} with live demos. Every one has its code on GitHub.
+              {source === 'github' && <span className="live-sync"> · synced live from GitHub</span>}
             </p>
           </div>
           <div className="filter-bar" role="tablist" aria-label="Filter projects by stack">
-            {FILTERS.map((f) => (
+            {filters.map((f) => (
               <button
                 key={f}
                 role="tab"
@@ -63,7 +65,11 @@ export default function OpenSource() {
                   className="project-shot"
                   aria-label={`${p.live ? 'Open live demo of' : 'View source of'} ${p.name}`}
                 >
-                  <img src={p.image} alt={`Screenshot of ${p.name}`} loading="lazy" width="800" height="500" />
+                  {p.image ? (
+                    <img src={p.image} alt={`Screenshot of ${p.name}`} loading="lazy" width="800" height="500" />
+                  ) : (
+                    <span className="shot-placeholder">{p.name}</span>
+                  )}
                   {p.isNew && <span className="new-badge">New</span>}
                   <span className="shot-overlay">{p.live ? 'Open live demo ↗' : 'View code ↗'}</span>
                 </a>
@@ -72,8 +78,13 @@ export default function OpenSource() {
                     <h3 className="font-display text-xl font-bold" style={{ color: 'var(--text)' }}>
                       {p.name}
                     </h3>
-                    <span className="text-xs font-semibold whitespace-nowrap" style={{ color: 'var(--accent)' }}>
+                    <span className="text-xs font-semibold whitespace-nowrap flex items-center gap-2" style={{ color: 'var(--accent)' }}>
                       {p.subtitle}
+                      {p.stars > 0 && (
+                        <span className="flex items-center gap-1" style={{ color: 'var(--text-muted)' }} title={`${p.stars} GitHub stars`}>
+                          <FiStar size={12} /> {p.stars}
+                        </span>
+                      )}
                     </span>
                   </div>
                   <p className="text-sm leading-relaxed mb-4 mt-2" style={{ color: 'var(--text-secondary)' }}>

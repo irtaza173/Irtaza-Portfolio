@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
 import { FiLinkedin, FiArrowDown, FiDownload } from 'react-icons/fi';
-import { personalInfo, openSource } from '../data/resume';
+import { personalInfo } from '../data/resume';
+import { useProjects } from '../hooks/useProjects';
 import ProfilePhoto from './ProfilePhoto';
 
 export default function Hero() {
+  const { projects } = useProjects();
   return (
     <section className="hero-section relative min-h-screen flex items-center pt-28 pb-20 px-6">
       <div className="hero-noise" />
@@ -97,8 +99,8 @@ export default function Hero() {
             className="hero-stats"
           >
             <div><dt className="sr-only">Experience</dt><dd className="m-0"><strong>5+</strong><span>years shipping software</span></dd></div>
-            <div><dt className="sr-only">Projects</dt><dd className="m-0"><strong>{openSource.length}</strong><span>open-source projects</span></dd></div>
-            <div><dt className="sr-only">Live demos</dt><dd className="m-0"><strong>{openSource.filter((p) => p.live).length}</strong><span>live demos</span></dd></div>
+            <div><dt className="sr-only">Projects</dt><dd className="m-0"><strong>{projects.length}</strong><span>open-source projects</span></dd></div>
+            <div><dt className="sr-only">Live demos</dt><dd className="m-0"><strong>{projects.filter((p) => p.live).length}</strong><span>live demos</span></dd></div>
           </motion.dl>
         </div>
 
