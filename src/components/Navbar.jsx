@@ -6,7 +6,7 @@ import { personalInfo } from '../data/resume';
 import ThemeToggle from './ThemeToggle';
 
 const navLinks = [
-  { label: 'Works', href: '#projects' },
+  { label: 'Projects', href: '#projects' },
   { label: 'Experience', href: '#experience' },
   { label: 'About', href: '#about' },
   { label: 'Resume', href: '/resume.html', external: true },

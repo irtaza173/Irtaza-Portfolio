@@ -5,7 +5,7 @@ const accentColors = ['#0d9488', '#6366f1', '#d97706'];
 
 export default function Projects() {
   return (
-    <section id="projects" className="section-alt py-24 px-6">
+    <section id="work" className="section-alt py-24 px-6">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -13,9 +13,9 @@ export default function Projects() {
           viewport={{ once: true }}
           className="mb-14"
         >
-          <p className="section-label mb-3">Portfolio</p>
-          <h2 className="heading-lg mb-3">Featured Projects</h2>
-          <p style={{ color: 'var(--text-muted)' }}>Production systems I've built and shipped</p>
+          <p className="section-label mb-3">Professional work</p>
+          <h2 className="heading-lg mb-3">Production Systems</h2>
+          <p style={{ color: 'var(--text-muted)' }}>Systems I've built and shipped for clients and employers</p>
         </motion.div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

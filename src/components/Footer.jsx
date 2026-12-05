@@ -11,7 +11,7 @@ export default function Footer() {
         </a>
 
         <nav className="flex gap-6 text-sm" style={{ color: 'var(--text-muted)' }}>
-          <a href="#projects" className="hover:text-[var(--accent)] transition-colors">Works</a>
+          <a href="#projects" className="hover:text-[var(--accent)] transition-colors">Projects</a>
           <a href="#experience" className="hover:text-[var(--accent)] transition-colors">Experience</a>
           <a href="#contact" className="hover:text-[var(--accent)] transition-colors">Contact</a>
         </nav>

@@ -14,7 +14,7 @@ export const personalInfo = {
   resumeUrl: '/resume.html',
 };
 
-export const summary = `Full Stack Developer with 5+ years of experience building scalable web applications using C#, .NET Core, ASP.NET MVC, and modern JavaScript frameworks (React.js, Angular). Strong expertise in REST APIs, microservices, and Azure cloud solutions. Focused on performance optimization, clean architecture, and delivering high-quality production systems.`;
+export const summary = `Full Stack Developer with 5+ years of experience building scalable web applications using C#, .NET Core, ASP.NET MVC, and modern JavaScript frameworks (React.js, Angular). Strong expertise in REST APIs, microservices, and cloud solutions on AWS and Azure. Focused on performance optimization, clean architecture, and delivering high-quality production systems.`;
 
 export const aboutSections = [
   `I am a results-driven Full Stack Software Developer with a strong focus on building reliable, high-performance applications. My career spans healthcare, e-commerce, and enterprise platforms — always with an emphasis on clean architecture and customer satisfaction.`,
@@ -31,6 +31,7 @@ export const skills = {
     technologies: [
       'React.js',
       'Angular',
+      'Next.js',
       'TypeScript',
       'JavaScript',
       'HTML5',
@@ -61,7 +62,7 @@ export const skills = {
   database: {
     title: 'database & cloud',
     description:
-      'I work with relational and NoSQL databases including MySQL, MariaDB, MongoDB, and Firebase, using Entity Framework as ORM. I deploy and manage applications on Microsoft Azure with Docker, Kubernetes, Helm, and CI/CD pipelines.',
+      'I work with relational and NoSQL databases including MySQL, MariaDB, MongoDB, and Firebase, using Entity Framework as ORM. I deploy and run applications on AWS (Lambda, ECS, S3, SQS) and Microsoft Azure with Docker, Kubernetes, and CI/CD pipelines.',
     technologies: [
       'MySQL',
       'MariaDB',
@@ -69,9 +70,11 @@ export const skills = {
       'Firebase',
       'Supabase',
       'Entity Framework',
+      'AWS',
       'Azure',
       'Docker',
       'Kubernetes',
+      'GitHub Actions',
     ],
   },
 };
@@ -163,6 +166,100 @@ export const projects = {
   ],
 };
 
+/** Personal and open-source projects, each with source code and (where it has a UI) a live demo. */
+export const openSource = [
+  {
+    name: 'QueueLess',
+    subtitle: 'Clinic queue & token system',
+    description:
+      'Digital tokens for clinics: reception, staff counters, a live TV board that calls tokens aloud, and a phone page where patients track their wait. Screens sync live across tabs.',
+    tags: ['Next.js 16', 'React 19', 'TypeScript', 'Web Speech API'],
+    stack: 'Next.js',
+    image: '/projects/queueless.webp',
+    live: 'https://irtaza-queueless.vercel.app',
+    github: 'https://github.com/irtaza173/Clinic-Queue-System',
+    isNew: true,
+  },
+  {
+    name: 'ShipBoard',
+    subtitle: 'DevOps pipeline dashboard',
+    description:
+      'A simulated CI/CD control room for an AWS microservices platform: live pipelines, a production approval gate, environment drift and DORA metrics.',
+    tags: ['Angular 22', 'Signals', 'Zoneless', 'SVG charts'],
+    stack: 'Angular',
+    image: '/projects/shipboard.webp',
+    live: 'https://irtaza-shipboard.vercel.app',
+    github: 'https://github.com/irtaza173/DevOps-Pipeline-Dashboard',
+    isNew: true,
+  },
+  {
+    name: 'Resume Analyzer',
+    subtitle: 'ATS-style resume matcher',
+    description:
+      'Paste a resume and a job post to get a match score, the required skills you are missing, and specific fixes. Reads PDFs in the browser; nothing is uploaded.',
+    tags: ['React 19', 'TypeScript', 'pdf.js', 'Vite'],
+    stack: 'React',
+    image: '/projects/resume.webp',
+    live: 'https://irtaza-resume-analyzer.vercel.app',
+    github: 'https://github.com/irtaza173/Resume-Analyzer',
+    isNew: true,
+  },
+  {
+    name: 'Splitly',
+    subtitle: 'Expense splitter PWA',
+    description:
+      'Split trip and flat expenses equally, by exact amounts or by shares, then settle up in the fewest payments. Installable, works offline, PKR and USD.',
+    tags: ['React 19', 'PWA', 'TypeScript', 'Unit tests'],
+    stack: 'React',
+    image: '/projects/splitly.webp',
+    live: 'https://irtaza-splitly.vercel.app',
+    github: 'https://github.com/irtaza173/Expense-Splitter-PWA',
+    isNew: true,
+  },
+  {
+    name: 'MedSlot API',
+    subtitle: 'Appointment booking REST API',
+    description:
+      'Clinic booking API with JWT roles, a slot engine, double-booking protection down to a filtered unique index, and RFC 7807 errors.',
+    tags: ['.NET 10', 'EF Core', 'Clean Architecture', 'JWT'],
+    stack: '.NET',
+    image: '/projects/medslot.webp',
+    github: 'https://github.com/irtaza173/MedSlot-API',
+  },
+  {
+    name: 'ShopFlow',
+    subtitle: 'Event-driven microservices',
+    description:
+      'E-commerce backend where .NET services talk only through RabbitMQ events behind a YARP gateway, with all-or-nothing stock reservation.',
+    tags: ['.NET 10', 'RabbitMQ', 'YARP', 'Docker Compose'],
+    stack: '.NET',
+    image: '/projects/shopflow.webp',
+    github: 'https://github.com/irtaza173/ShopFlow-Microservices',
+  },
+  {
+    name: 'TaskFlow',
+    subtitle: 'Kanban board',
+    description:
+      'A fast Kanban board with drag and drop, filters, due-date cues and priority sorting, built on Angular signals and the CDK.',
+    tags: ['Angular 22', 'Signals', 'CDK Drag & Drop'],
+    stack: 'Angular',
+    image: '/projects/taskflow.webp',
+    live: 'https://irtaza173.github.io/TaskFlow-Angular/',
+    github: 'https://github.com/irtaza173/TaskFlow-Angular',
+  },
+  {
+    name: 'Invoice Creator',
+    subtitle: 'PDF invoice generator',
+    description:
+      'Create, save and export invoices as PDF with a live A4 preview, tax and discounts, 10 currencies and custom branding.',
+    tags: ['React 19', 'TypeScript', 'PDF export'],
+    stack: 'React',
+    image: '/projects/invoice.webp',
+    live: 'https://irtaza173.github.io/Invoice-Creator/?demo',
+    github: 'https://github.com/irtaza173/Invoice-Creator',
+  },
+];
+
 export const education = {
   degree: 'Bachelor of Computer Science',
   institution: 'Szabist',
@@ -202,7 +299,10 @@ export const techStack = [
   'Material UI',
   'Docker',
   'Kubernetes',
+  'AWS',
   'Azure',
+  'Next.js',
+  'Vercel',
   'Git',
   'Jest',
   'Postman',

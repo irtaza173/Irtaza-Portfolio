@@ -4,6 +4,7 @@ import Skills from './components/Skills';
 import About from './components/About';
 import Experience from './components/Experience';
 import Projects from './components/Projects';
+import OpenSource from './components/OpenSource';
 import TechStack from './components/TechStack';
 import Education from './components/Education';
 import Contact from './components/Contact';
@@ -15,6 +16,7 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
+        <OpenSource />
         <Skills />
         <About />
         <Experience />

@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { FiLinkedin, FiArrowDown, FiDownload } from 'react-icons/fi';
-import { personalInfo } from '../data/resume';
+import { personalInfo, openSource } from '../data/resume';
 import ProfilePhoto from './ProfilePhoto';
 
 export default function Hero() {
@@ -54,7 +54,9 @@ export default function Hero() {
             <strong style={{ color: 'var(--text)' }}>C#</strong>,{' '}
             <strong style={{ color: 'var(--text)' }}>.NET Core</strong>,{' '}
             <strong style={{ color: 'var(--text)' }}>Angular</strong>, and{' '}
-            <strong style={{ color: 'var(--text)' }}>React.js</strong> — from
+            <strong style={{ color: 'var(--text)' }}>React</strong>, deployed on{' '}
+            <strong style={{ color: 'var(--text)' }}>AWS</strong> and{' '}
+            <strong style={{ color: 'var(--text)' }}>Azure</strong>. From
             healthcare portals to e-commerce platforms, built for performance
             and reliability.
           </motion.p>
@@ -66,7 +68,7 @@ export default function Hero() {
             className="flex flex-wrap gap-3"
           >
             <a href="#projects" className="btn-primary">
-              View My Work
+              See my projects
             </a>
             <a
               href="/resume.html"
@@ -87,6 +89,17 @@ export default function Hero() {
               LinkedIn
             </a>
           </motion.div>
+
+          <motion.dl
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1, duration: 0.6 }}
+            className="hero-stats"
+          >
+            <div><dt className="sr-only">Experience</dt><dd className="m-0"><strong>5+</strong><span>years shipping software</span></dd></div>
+            <div><dt className="sr-only">Projects</dt><dd className="m-0"><strong>{openSource.length}</strong><span>open-source projects</span></dd></div>
+            <div><dt className="sr-only">Live demos</dt><dd className="m-0"><strong>{openSource.filter((p) => p.live).length}</strong><span>live demos</span></dd></div>
+          </motion.dl>
         </div>
 
         <div className="order-1 lg:order-2">
