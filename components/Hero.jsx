@@ -45,7 +45,7 @@ export default function Hero() {
               </p>
               <div className="hero-actions">
                 <a href="#projects" className="btn btn-solid">See my projects</a>
-                <a href="/resume.html" target="_blank" rel="noopener noreferrer" className="btn btn-line">
+                <a href="/resume" target="_blank" rel="noopener noreferrer" className="btn btn-line">
                   <FiDownload size={16} aria-hidden="true" /> Resume
                 </a>
                 <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-line" aria-label="LinkedIn">

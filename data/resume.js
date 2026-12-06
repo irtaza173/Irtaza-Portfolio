@@ -11,7 +11,7 @@ export const personalInfo = {
   location: 'Islamabad, Pakistan',
   linkedin: 'https://www.linkedin.com/in/irtaza-nadeem-12a4b4225/',
   github: 'https://github.com/irtaza173',
-  resumeUrl: '/resume.html',
+  resumeUrl: '/resume',
 };
 
 export const summary = `Senior Full-Stack Developer with 6 years of experience building, integrating and running web applications for healthcare and e-commerce clients in the USA, Europe and Pakistan. Strong in C# / .NET Core, TypeScript / Node.js, Angular and React, with hands-on cloud delivery on AWS and Azure.`;

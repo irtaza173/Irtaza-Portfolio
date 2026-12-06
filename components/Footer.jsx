@@ -9,7 +9,7 @@ export default function Footer() {
         <nav aria-label="Footer">
           <a href="#projects">Projects</a>
           <a href="#experience">Experience</a>
-          <a href="/resume.html" target="_blank" rel="noopener noreferrer">Resume</a>
+          <a href="/resume" target="_blank" rel="noopener noreferrer">Resume</a>
           <a href="#top">Back to top</a>
         </nav>
       </div>
