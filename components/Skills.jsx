@@ -40,14 +40,16 @@ export default function Skills() {
           {skillEntries.map((skill, index) => (
             <motion.div
               key={skill.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.12, duration: 0.5 }}
-              className={`card p-7 ${index === 1 ? 'md:-translate-y-4' : ''}`}
+              initial={{ opacity: 0, y: 60, rotateX: -15 }}
+              whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ delay: index * 0.12, type: 'spring', stiffness: 90, damping: 16 }}
+              className={index === 1 ? 'md:-mt-4' : ''}
+              style={{ perspective: 1000 }}
             >
+              <div className="card tilt skill-card p-7 h-full">
               <div
-                className="w-12 h-12 rounded-xl flex items-center justify-center mb-5"
+                className="skill-icon w-12 h-12 rounded-xl flex items-center justify-center mb-5"
                 style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
               >
                 {icons[skill.title]}
@@ -59,9 +61,20 @@ export default function Skills() {
                 {skill.description}
               </p>
               <div className="flex flex-wrap gap-2">
-                {skill.technologies.map((tech) => (
-                  <span key={tech} className="tag">{tech}</span>
+                {skill.technologies.map((tech, i) => (
+                  <motion.span
+                    key={tech}
+                    className="tag"
+                    initial={{ opacity: 0, scale: 0.6 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.3 + index * 0.12 + i * 0.03, type: 'spring', stiffness: 400, damping: 18 }}
+                    whileHover={{ y: -2 }}
+                  >
+                    {tech}
+                  </motion.span>
                 ))}
+              </div>
               </div>
             </motion.div>
           ))}

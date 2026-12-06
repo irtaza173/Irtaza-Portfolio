@@ -21,6 +21,8 @@ export default function CursorGlow() {
         const r = el.getBoundingClientRect();
         el.style.setProperty('--mx', `${last.clientX - r.left}px`);
         el.style.setProperty('--my', `${last.clientY - r.top}px`);
+        el.style.setProperty('--px', ((last.clientX - r.left) / r.width).toFixed(3));
+        el.style.setProperty('--py', ((last.clientY - r.top) / r.height).toFixed(3));
       });
     };
     window.addEventListener('pointermove', onMove, { passive: true });

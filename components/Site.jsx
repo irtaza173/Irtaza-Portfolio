@@ -4,6 +4,8 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import { ProjectsProvider } from '@/context/ProjectsContext';
 import ScrollProgress from './ScrollProgress';
 import CursorGlow from './CursorGlow';
+import IntroLoader from './IntroLoader';
+import CustomCursor from './CustomCursor';
 import BackToTop from './BackToTop';
 import Navbar from './Navbar';
 import Hero from './Hero';
@@ -25,6 +27,8 @@ export default function Site({ projectsData }) {
         <ProjectsProvider value={projectsData}>
           <div className="app-shell">
             <a href="#main" className="skip-link">Skip to content</a>
+            <IntroLoader />
+            <CustomCursor />
             <ScrollProgress />
             <CursorGlow />
             <Navbar />

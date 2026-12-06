@@ -38,10 +38,13 @@ export default function OpenSource() {
                 key={f}
                 role="tab"
                 aria-selected={filter === f}
-                className={`filter-chip ${filter === f ? 'is-active' : ''}`}
+                className={`filter-chip relative ${filter === f ? 'is-active' : ''}`}
                 onClick={() => setFilter(f)}
               >
-                {f}
+                {filter === f && (
+                  <motion.span layoutId="filter-pill" className="filter-pill" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />
+                )}
+                <span className="relative z-10">{f}</span>
               </button>
             ))}
           </div>
@@ -57,12 +60,19 @@ export default function OpenSource() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97 }}
                 transition={{ delay: Math.min(index, 4) * 0.05, duration: 0.35 }}
-                className="card overflow-hidden group flex flex-col"
+                className="h-full"
+                style={{ perspective: 1000 }}
               >
-                <a
+                <div className="card tilt overflow-hidden group flex flex-col h-full">
+                <motion.a
                   href={p.live ?? p.github}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-cursor={p.live ? 'Live ↗' : 'Code ↗'}
+                  initial={{ clipPath: 'inset(0 0 100% 0)' }}
+                  whileInView={{ clipPath: 'inset(0 0 0% 0)' }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
                   className="project-shot"
                   aria-label={`${p.live ? 'Open live demo of' : 'View source of'} ${p.name}`}
                 >
@@ -73,7 +83,7 @@ export default function OpenSource() {
                   )}
                   {p.isNew && <span className="new-badge">New</span>}
                   <span className="shot-overlay">{p.live ? 'Open live demo ↗' : 'View code ↗'}</span>
-                </a>
+                </motion.a>
                 <div className="p-6 flex flex-col flex-1">
                   <div className="flex items-baseline justify-between gap-3 mb-1">
                     <h3 className="font-display text-xl font-bold" style={{ color: 'var(--text)' }}>
@@ -106,6 +116,7 @@ export default function OpenSource() {
                       <FiGithub size={14} /> Code
                     </a>
                   </div>
+                </div>
                 </div>
               </motion.article>
             ))}

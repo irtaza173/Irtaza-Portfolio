@@ -28,7 +28,7 @@ export const viewport = {
   ],
 };
 
-const themeScript = `(function(){try{if(localStorage.getItem('portfolio-theme')==='dark'){document.documentElement.classList.replace('light','dark')}}catch(e){}})();`;
+const themeScript = `(function(){var d=document.documentElement;try{if(localStorage.getItem('portfolio-theme')==='dark'){d.classList.replace('light','dark')}}catch(e){}try{if(sessionStorage.getItem('intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('intro-seen')}}catch(e){d.classList.add('intro-seen')}})();`;
 
 const personJsonLd = {
   '@context': 'https://schema.org',

@@ -1,5 +1,5 @@
 'use client';
-import { SectionHeading } from './motion';
+import { Magnetic, SectionHeading } from './motion';
 import { motion } from 'framer-motion';
 import { FiMail, FiPhone, FiMapPin, FiGithub, FiLinkedin } from 'react-icons/fi';
 import { personalInfo } from '@/data/resume';
@@ -29,9 +29,9 @@ export default function Contact() {
           {contactItems.map((item, index) => {
             const Icon = item.icon;
             const inner = (
-              <div className="card p-5 flex items-center gap-4 group">
+              <div className="card tilt p-5 flex items-center gap-4 group">
                 <div
-                  className="p-3 rounded-xl transition-colors"
+                  className="contact-icon p-3 rounded-xl transition-colors"
                   style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
                 >
                   <Icon size={20} />
@@ -50,10 +50,10 @@ export default function Contact() {
             return (
               <motion.div
                 key={item.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 30, scale: 0.9 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.07 }}
+                transition={{ delay: index * 0.07, type: 'spring', stiffness: 160, damping: 16 }}
               >
                 {item.href ? (
                   <a href={item.href} target="_blank" rel="noopener noreferrer">{inner}</a>
@@ -64,16 +64,31 @@ export default function Contact() {
         </div>
 
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3 }}
-          className="text-center mt-12"
+          initial={{ opacity: 0, y: 40, scale: 0.96 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          className="cta-shell mt-14 max-w-4xl mx-auto"
         >
-          <a href={`mailto:${personalInfo.email}`} className="btn-primary">
-            <FiMail size={18} />
-            Send Me an Email
-          </a>
+          <div className="cta-card spotlight">
+            <div className="hero-spot" aria-hidden="true" />
+            <p className="section-label mb-3 relative">Available for freelance &amp; remote roles</p>
+            <h3 className="cta-title relative">
+              Let&apos;s build something <span className="gradient-text gradient-animated">great</span> together.
+            </h3>
+            <div className="flex flex-wrap justify-center gap-3 mt-7 relative">
+              <Magnetic>
+                <a href={`mailto:${personalInfo.email}`} className="btn-primary btn-shine">
+                  <FiMail size={18} /> Send me an email
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                  <FiLinkedin size={18} /> Connect on LinkedIn
+                </a>
+              </Magnetic>
+            </div>
+          </div>
         </motion.div>
       </div>
     </section>

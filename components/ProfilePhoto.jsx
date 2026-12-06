@@ -1,6 +1,7 @@
 'use client';
 import { motion } from 'framer-motion';
 import { useTilt } from './motion';
+import TechOrbit from './TechOrbit';
 
 export default function ProfilePhoto() {
   const tilt = useTilt(7);
@@ -14,6 +15,8 @@ export default function ProfilePhoto() {
       onPointerMove={tilt.onPointerMove}
       onPointerLeave={tilt.onPointerLeave}
     >
+      <div className="morph-blob" aria-hidden="true" />
+      <TechOrbit />
       {/* Decorative background layers */}
       <div className="profile-bg-blob profile-bg-blob-1" />
       <div className="profile-bg-blob profile-bg-blob-2" />
