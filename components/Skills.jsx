@@ -1,30 +1,48 @@
 'use client';
+import { FiServer, FiLayout, FiCloud, FiDatabase, FiShield, FiTool } from 'react-icons/fi';
 import { skills } from '@/data/resume';
 import { SectionHeading } from './motion';
+import { techIcons } from './techIcons';
 
-const blurbs = {
-  frontend: 'Responsive single-page apps that stay fast as they grow, with tested components and accessible markup.',
-  backend: 'Clean, versioned APIs and services in C# and Node, from a single REST API to event-driven microservices.',
-  'database & cloud': 'Relational and document data modelled for the queries that matter, shipped to AWS or Azure with CI/CD.',
+const icons = { backend: FiServer, frontend: FiLayout, cloud: FiCloud, data: FiDatabase, security: FiShield, tools: FiTool };
+
+const iconFor = (tech) => {
+  const key = Object.keys(techIcons).find((k) => k.toLowerCase() === tech.toLowerCase() || tech.toLowerCase().startsWith(k.toLowerCase().replace('.js', '')));
+  return key ? techIcons[key] : null;
 };
 
 export default function Skills() {
   return (
     <section id="skills" className="section">
       <div className="wrap">
-        <SectionHeading title="What I work with" sub="The three layers I take responsibility for on a project, and the tools I use for each." />
-        <div className="cap-list">
-          {Object.values(skills).map((skill) => (
-            <div key={skill.title} className="cap">
-              <h3 className="display-md capitalize">{skill.title}</h3>
-              <p>{blurbs[skill.title] ?? skill.description}</p>
-              <div className="cap-tags">
-                {skill.technologies.map((tech) => (
-                  <span key={tech} className="tag">{tech}</span>
-                ))}
+        <SectionHeading title="Skills" sub="What I use day to day, grouped by the part of the system it belongs to." />
+        <div className="skill-grid">
+          {Object.entries(skills).map(([key, group]) => {
+            const Icon = icons[key] ?? FiTool;
+            return (
+              <div key={key} className="skill-card">
+                <div className="skill-card-head">
+                  <span className="skill-card-icon"><Icon size={20} aria-hidden="true" /></span>
+                  <div>
+                    <h3>{group.title}</h3>
+                    <p>{group.description}</p>
+                  </div>
+                </div>
+                <ul className="skill-list">
+                  {group.technologies.map((tech) => {
+                    const found = iconFor(tech);
+                    const TIcon = found?.[0];
+                    return (
+                      <li key={tech}>
+                        {TIcon ? <TIcon style={{ color: found[1] }} aria-hidden="true" /> : <span className="skill-bullet" aria-hidden="true" />}
+                        {tech}
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

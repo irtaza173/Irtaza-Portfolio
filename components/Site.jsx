@@ -11,6 +11,7 @@ import OpenSource from './OpenSource';
 import Skills from './Skills';
 import About from './About';
 import Experience from './Experience';
+import Highlights from './Highlights';
 import Systems from './Systems';
 import TechStack from './TechStack';
 import Education from './Education';
@@ -30,6 +31,7 @@ export default function Site({ projectsData }) {
             <Navbar />
             <main id="main">
               <Hero />
+              <Highlights />
               <OpenSource />
               <Experience />
               <Skills />

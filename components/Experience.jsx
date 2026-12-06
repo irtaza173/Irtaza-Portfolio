@@ -27,6 +27,7 @@ const toNum = (s) => {
 /** The longer role this one ran inside of, if it overlapped completely (shown as a side branch). */
 function parallelOf(job) {
   const { from, to } = splitPeriod(job.period);
+  if (to === 'Present') return null;
   return experience.find((o) => {
     if (o === job) return false;
     const p = splitPeriod(o.period);
@@ -44,7 +45,7 @@ export default function Experience() {
       <div className="wrap">
         <SectionHeading
           title="Experience"
-          sub="Five years of shipping production software, from healthcare to retail to enterprise platforms. Newest first."
+          sub="Six years of shipping production software for healthcare, retail and enterprise clients in the USA, Europe and Pakistan. Newest first."
         />
 
         <div ref={ref} className="graph">

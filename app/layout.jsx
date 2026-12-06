@@ -3,7 +3,7 @@ import { personalInfo } from '@/data/resume';
 
 const SITE_URL = 'https://irtaza-portfolio.vercel.app';
 const description =
-  'Irtaza Nadeem, Senior Full-Stack Developer: .NET, Angular, React and Next.js on AWS and Azure. Live demos and source code for open-source projects. Open to freelance and remote work.';
+  'Irtaza Nadeem, Senior Full-Stack Developer: .NET, Angular, React and Next.js on AWS and Azure. 6 years building healthcare and e-commerce software for clients in the USA, Europe and Pakistan. Open to remote and freelance work.';
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),

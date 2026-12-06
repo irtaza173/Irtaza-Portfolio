@@ -1,7 +1,8 @@
 'use client';
 import { motion } from 'framer-motion';
 import { FiDownload, FiLinkedin, FiGithub } from 'react-icons/fi';
-import { personalInfo } from '@/data/resume';
+import { personalInfo, yearsExperience } from '@/data/resume';
+import { techIcons } from './techIcons';
 import { useProjects } from '@/context/ProjectsContext';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -13,6 +14,7 @@ export default function Hero() {
 
   return (
     <section id="top" className="hero">
+      <div className="hero-bg" aria-hidden="true" />
       <div className="wrap">
         <div className="hero-grid">
           <div>
@@ -57,6 +59,7 @@ export default function Hero() {
           </div>
 
           <figure className="portrait m-0">
+            <div className="portrait-panel" aria-hidden="true" />
             <motion.div
               className="portrait-frame"
               initial={{ opacity: 0, clipPath: 'inset(12% 12% 12% 12% round 1.25rem)' }}
@@ -73,6 +76,26 @@ export default function Hero() {
                 }}
               />
             </motion.div>
+            <motion.div
+              className="portrait-badge portrait-badge-years"
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 1.1, duration: 0.6, ease }}
+            >
+              <strong>{yearsExperience}</strong>
+              <span>years building<br />production software</span>
+            </motion.div>
+            <motion.div
+              className="portrait-badge portrait-badge-stack"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 1.25, duration: 0.6, ease }}
+            >
+              {['.NET Core', 'Angular', 'React.js', 'AWS', 'Azure'].map((t) => {
+                const [Icon, color] = techIcons[t];
+                return <Icon key={t} title={t} style={{ color }} />;
+              })}
+            </motion.div>
             <figcaption className="portrait-caption">
               <span><strong>Islamabad</strong>, Pakistan</span>
               <span>Remote for US &amp; EU teams</span>
@@ -81,8 +104,8 @@ export default function Hero() {
         </div>
 
         <motion.dl className="facts" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05, duration: 0.8 }}>
-          <div className="fact"><dt>Experience</dt><dd>5+ years</dd></div>
-          <div className="fact"><dt>Main stack</dt><dd>.NET + Angular / React</dd></div>
+          <div className="fact"><dt>Experience</dt><dd>{yearsExperience} years</dd></div>
+          <div className="fact"><dt>Clients in</dt><dd>USA, Europe, Pakistan</dd></div>
           <div className="fact"><dt>Open source</dt><dd>{projects.length} projects, {liveCount} live</dd></div>
           <div className="fact"><dt>Cloud</dt><dd>AWS and Azure</dd></div>
         </motion.dl>
