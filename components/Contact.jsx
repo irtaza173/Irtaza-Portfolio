@@ -1,95 +1,58 @@
 'use client';
-import { Magnetic, SectionHeading } from './motion';
-import { motion } from 'framer-motion';
-import { FiMail, FiPhone, FiMapPin, FiGithub, FiLinkedin } from 'react-icons/fi';
+import { useState } from 'react';
+import { FiCopy, FiCheck, FiMail } from 'react-icons/fi';
 import { personalInfo } from '@/data/resume';
 
-const contactItems = [
-  { icon: FiMapPin, label: 'Location', value: personalInfo.location, href: null },
-  { icon: FiMail, label: 'Email', value: personalInfo.email, href: `mailto:${personalInfo.email}` },
-  { icon: FiPhone, label: 'Phone', value: personalInfo.phone, href: `tel:${personalInfo.phone.replace(/\s/g, '')}` },
-  { icon: FiLinkedin, label: 'LinkedIn', value: 'irtaza-nadeem', href: personalInfo.linkedin },
-  { icon: FiGithub, label: 'GitHub', value: 'irtaza173', href: personalInfo.github },
+const links = [
+  { label: 'Phone', value: personalInfo.phone, href: `tel:${personalInfo.phone.replace(/\s/g, '')}` },
+  { label: 'LinkedIn', value: 'irtaza-nadeem', href: personalInfo.linkedin },
+  { label: 'GitHub', value: 'irtaza173', href: personalInfo.github },
+  { label: 'Location', value: personalInfo.location, href: null },
 ];
 
 export default function Contact() {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = `mailto:${personalInfo.email}`;
+    }
+  };
+
   return (
-    <section id="contact" className="section-alt py-24 px-6">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-14"
-        >
-          <SectionHeading label="Contact" title="Let's Connect" center />
-        </motion.div>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto">
-          {contactItems.map((item, index) => {
-            const Icon = item.icon;
-            const inner = (
-              <div className="card tilt p-5 flex items-center gap-4 group">
-                <div
-                  className="contact-icon p-3 rounded-xl transition-colors"
-                  style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}
-                >
-                  <Icon size={20} />
-                </div>
-                <div>
-                  <p className="text-xs uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                    {item.label}
-                  </p>
-                  <p className="text-sm font-medium mt-0.5" style={{ color: 'var(--text)' }}>
-                    {item.value}
-                  </p>
-                </div>
-              </div>
-            );
-
-            return (
-              <motion.div
-                key={item.label}
-                initial={{ opacity: 0, y: 30, scale: 0.9 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.07, type: 'spring', stiffness: 160, damping: 16 }}
-              >
-                {item.href ? (
-                  <a href={item.href} target="_blank" rel="noopener noreferrer">{inner}</a>
-                ) : inner}
-              </motion.div>
-            );
-          })}
+    <section id="contact" className="section contact">
+      <div className="wrap">
+        <h2 className="display-lg" style={{ color: 'inherit' }}>Let&apos;s talk.</h2>
+        <p className="muted mt-4 mb-10 max-w-xl">
+          The fastest way to reach me is email. Tell me what you&apos;re building and I&apos;ll reply within a day.
+        </p>
+        <a href={`mailto:${personalInfo.email}`} className="contact-email">{personalInfo.email}</a>
+        <div className="flex flex-wrap gap-3 mt-8">
+          <a href={`mailto:${personalInfo.email}`} className="btn btn-accent">
+            <FiMail size={16} aria-hidden="true" /> Write an email
+          </a>
+          <button type="button" className="copy-btn" onClick={copy} aria-live="polite">
+            {copied ? <FiCheck size={16} aria-hidden="true" /> : <FiCopy size={16} aria-hidden="true" />}
+            {copied ? 'Copied' : 'Copy address'}
+          </button>
         </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 40, scale: 0.96 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="cta-shell mt-14 max-w-4xl mx-auto"
-        >
-          <div className="cta-card spotlight">
-            <div className="hero-spot" aria-hidden="true" />
-            <p className="section-label mb-3 relative">Available for freelance &amp; remote roles</p>
-            <h3 className="cta-title relative">
-              Let&apos;s build something <span className="gradient-text gradient-animated">great</span> together.
-            </h3>
-            <div className="flex flex-wrap justify-center gap-3 mt-7 relative">
-              <Magnetic>
-                <a href={`mailto:${personalInfo.email}`} className="btn-primary btn-shine">
-                  <FiMail size={18} /> Send me an email
-                </a>
-              </Magnetic>
-              <Magnetic>
-                <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="btn-outline">
-                  <FiLinkedin size={18} /> Connect on LinkedIn
-                </a>
-              </Magnetic>
+        <dl className="contact-links">
+          {links.map((l) => (
+            <div key={l.label}>
+              <dt className="muted">{l.label}</dt>
+              <dd>
+                {l.href ? (
+                  <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{l.value}</a>
+                ) : (
+                  l.value
+                )}
+              </dd>
             </div>
-          </div>
-        </motion.div>
+          ))}
+        </dl>
       </div>
     </section>
   );

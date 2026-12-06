@@ -1,80 +1,89 @@
 'use client';
-import { SectionHeading } from './motion';
 import { useRef } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import { experience } from '@/data/resume';
+import { SectionHeading } from './motion';
+
+const initials = (name) =>
+  name
+    .split(/\s+/)
+    .filter((w) => /^[A-Z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('');
+
+const splitPeriod = (period) => {
+  const [from, to] = period.split(/\s*[–-]\s*/);
+  return { from, to };
+};
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const toNum = (s) => {
+  if (/present/i.test(s)) return Infinity;
+  const [m, y] = s.split(' ');
+  return Number(y) * 12 + Math.max(0, MONTHS.indexOf(m));
+};
+
+/** The longer role this one ran inside of, if it overlapped completely (shown as a side branch). */
+function parallelOf(job) {
+  const { from, to } = splitPeriod(job.period);
+  return experience.find((o) => {
+    if (o === job) return false;
+    const p = splitPeriod(o.period);
+    return toNum(p.from) <= toNum(from) && toNum(p.to) >= toNum(to);
+  });
+}
 
 export default function Experience() {
-  const listRef = useRef(null);
-  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 75%', 'end 60%'] });
-  const lineScale = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 70%', 'end 55%'] });
+  const fill = useSpring(scrollYProgress, { stiffness: 110, damping: 26 });
+
   return (
-    <section id="experience" className="py-24 px-6">
-      <div className="max-w-6xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-14"
-        >
-          <SectionHeading label="Career" title="Work Experience" />
-        </motion.div>
+    <section id="experience" className="section section-tint">
+      <div className="wrap">
+        <SectionHeading
+          title="Experience"
+          sub="Five years of shipping production software, from healthcare to retail to enterprise platforms. Newest first."
+        />
 
-        <div ref={listRef} className="timeline relative space-y-6">
-          <div className="timeline-track" aria-hidden="true" />
-          <motion.div className="timeline-fill" style={{ scaleY: lineScale }} aria-hidden="true" />
-          {experience.map((job) => (
-            <motion.article
-              key={`${job.company}-${job.period}`}
-              initial={{ opacity: 0, x: 40 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="timeline-item card p-6 md:p-8 relative"
-            >
-              <motion.span
-                className="timeline-dot"
-                aria-hidden="true"
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true, margin: '-80px' }}
-                transition={{ delay: 0.2, type: 'spring', stiffness: 400, damping: 15 }}
-              />
-              <div
-                className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl"
-                style={{ background: 'var(--accent)' }}
-              />
-
-              <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-5 pl-3">
-                <div>
-                  <h3 className="font-display text-xl font-bold" style={{ color: 'var(--text)' }}>
-                    {job.title}
-                  </h3>
-                  <p className="font-medium mt-1" style={{ color: 'var(--accent)' }}>
-                    {job.company}
-                  </p>
-                  <p className="text-sm mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                    {job.location}
-                  </p>
+        <div ref={ref} className="graph">
+        <motion.span className="graph-fill" style={{ scaleY: fill }} aria-hidden="true" />
+        <ol className="m-0 p-0 list-none" aria-label="Work history">
+          {experience.map((job) => {
+            const { from, to } = splitPeriod(job.period);
+            const head = to === 'Present';
+            const parallelTo = parallelOf(job);
+            return (
+              <li key={`${job.company}-${job.period}`} className={`commit ${head ? 'is-head' : ''} ${parallelTo ? 'is-branch' : ''}`}>
+                <div className="commit-when">
+                  <strong>{to}</strong>
+                  <span>since {from}</span>
                 </div>
-                <span
-                  className="self-start px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap"
-                  style={{ background: 'var(--warm-soft)', color: 'var(--warm)' }}
-                >
-                  {job.period}
-                </span>
-              </div>
-
-              <ul className="space-y-2.5 pl-3">
-                {job.highlights.map((item, i) => (
-                  <li key={i} className="flex gap-3 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                    <span className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'var(--accent)' }} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </motion.article>
-          ))}
+                <div className="commit-rail">
+                  <span className="commit-node" aria-hidden="true">{initials(job.company)}</span>
+                </div>
+                <div className="commit-body">
+                  <p className="commit-company m-0">
+                    {job.company}
+                    {head && <span className="head-ref">current</span>}
+                  </p>
+                  <h3 className="display-md">{job.title}</h3>
+                  <p className="commit-sub m-0">
+                    {job.location}
+                    <span className="commit-sub-mobile"> {job.period}</span>
+                  </p>
+                  {parallelTo && <p className="branch-note m-0">Held alongside my role at {parallelTo.company}.</p>}
+                  <ul>
+                    {job.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
         </div>
       </div>
     </section>

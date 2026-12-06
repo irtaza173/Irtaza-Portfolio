@@ -1,64 +1,26 @@
 'use client';
-import { SectionHeading } from './motion';
-import { motion } from 'framer-motion';
-import { aboutSections, summary } from '@/data/resume';
+import { aboutSections } from '@/data/resume';
 
 export default function About() {
   return (
-    <section id="about" className="section-alt py-24 px-6">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid lg:grid-cols-5 gap-12 items-start">
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="lg:col-span-2"
-          >
-            <SectionHeading label="About" title="Who I Am" className="mb-6" />
-
-            <div className="code-block overflow-hidden">
-              <div className="code-block-header">
-                <div className="code-dot" style={{ background: '#ef4444' }} />
-                <div className="code-dot" style={{ background: '#eab308' }} />
-                <div className="code-dot" style={{ background: '#22c55e' }} />
-                <span className="ml-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-                  summary.md
-                </span>
-              </div>
-              <p className="p-5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-                {summary}
-              </p>
-            </div>
-          </motion.div>
-
-
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.15 }}
-            className="lg:col-span-3 space-y-5"
-          >
-            {aboutSections.map((paragraph, index) => (
-              <motion.p
-                key={index}
-                initial={{ opacity: 0, y: 15 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.08 }}
-                className="leading-relaxed text-base"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                {paragraph}
-              </motion.p>
-            ))}
-
-            <div className="flex flex-wrap gap-3 pt-4">
-              <span className="badge-pill">📍 Islamabad, Pakistan</span>
-              <span className="badge-pill">💬 English · Urdu</span>
-              <span className="badge-pill">☁️ Microsoft Azure</span>
-            </div>
-          </motion.div>
+    <section id="about" className="section">
+      <div className="wrap about-grid">
+        <div>
+          <h2 className="display-lg mb-8">About</h2>
+          <p className="about-quote">
+            I care about software that keeps working after launch: clear architecture, honest estimates and code the next
+            developer can read.
+          </p>
+        </div>
+        <div className="about-body">
+          {aboutSections.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+          ))}
+          <dl className="about-meta">
+            <div><dt>Based in</dt><dd>Islamabad, Pakistan</dd></div>
+            <div><dt>Languages</dt><dd>English, Urdu</dd></div>
+            <div><dt>Cloud</dt><dd>AWS, Azure</dd></div>
+          </dl>
         </div>
       </div>
     </section>

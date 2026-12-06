@@ -1,52 +1,32 @@
 'use client';
-import { motion } from 'framer-motion';
 import { education, certifications, languages } from '@/data/resume';
 
 export default function Education() {
   return (
-    <section className="py-24 px-6">
-      <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-        >
-          <p className="section-label mb-6">Education</p>
-          <div className="card-raised p-8">
-            <h3 className="font-display text-xl font-bold mb-2" style={{ color: 'var(--text)' }}>
-              {education.degree}
-            </h3>
-            <p className="font-medium" style={{ color: 'var(--accent)' }}>{education.institution}</p>
-            <p className="mt-1" style={{ color: 'var(--text-secondary)' }}>{education.location}</p>
-            <p className="text-sm mt-3" style={{ color: 'var(--text-muted)' }}>{education.period}</p>
+    <section className="section section-tint" aria-label="Education and certifications">
+      <div className="wrap edu-grid">
+        <div>
+          <h3>Education</h3>
+          <div className="edu-item">
+            <strong>{education.degree}</strong>
+            <span>{education.institution}, {education.location}. {education.period}</span>
           </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.1 }}
-        >
-          <p className="section-label mb-6">Certifications</p>
-          <div className="space-y-4">
-            {certifications.map((cert) => (
-              <div key={cert.title} className="card p-5">
-                <h3 className="font-semibold text-sm" style={{ color: 'var(--text)' }}>{cert.title}</h3>
-                <p className="text-sm mt-1" style={{ color: 'var(--accent)' }}>{cert.issuer}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-8">
-            <p className="section-label mb-4">Languages</p>
-            <div className="flex gap-3">
-              {languages.map((lang) => (
-                <span key={lang} className="badge-pill">{lang}</span>
-              ))}
+        </div>
+        <div>
+          <h3>Certifications</h3>
+          {certifications.map((c) => (
+            <div key={c.title} className="edu-item">
+              <strong>{c.title}</strong>
+              <span>{c.issuer}</span>
             </div>
-          </div>
-        </motion.div>
+          ))}
+        </div>
+        <div>
+          <h3>Languages</h3>
+          {languages.map((l) => (
+            <div key={l} className="edu-item"><strong>{l}</strong></div>
+          ))}
+        </div>
       </div>
     </section>
   );
