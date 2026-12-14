@@ -1,6 +1,6 @@
 'use client';
 import { motion } from 'framer-motion';
-import { FiDownload, FiLinkedin, FiGithub } from 'react-icons/fi';
+import { FiDownload, FiLinkedin } from 'react-icons/fi';
 import { personalInfo, yearsExperience } from '@/data/resume';
 import { techIcons } from './techIcons';
 import { useProjects } from '@/context/ProjectsContext';
@@ -44,15 +44,13 @@ export default function Hero() {
                 React, and deployed on AWS and Azure.
               </p>
               <div className="hero-actions">
-                <a href="#projects" className="btn btn-solid">See my projects</a>
+                <a href="#start-project" className="btn btn-solid">Start a project</a>
+                <a href="#projects" className="btn btn-line">See my projects</a>
                 <a href="/resume" target="_blank" rel="noopener noreferrer" className="btn btn-line">
                   <FiDownload size={16} aria-hidden="true" /> Resume
                 </a>
                 <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-line" aria-label="LinkedIn">
                   <FiLinkedin size={16} aria-hidden="true" /> LinkedIn
-                </a>
-                <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="btn btn-line" aria-label="GitHub">
-                  <FiGithub size={16} aria-hidden="true" /> GitHub
                 </a>
               </div>
             </motion.div>

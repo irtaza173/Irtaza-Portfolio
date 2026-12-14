@@ -365,6 +365,19 @@ a { color: inherit; text-decoration: none; }
 .svc-icon { color: var(--accent); margin-bottom: 0.5rem; }
 .svc p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
 .svc small { margin-top: auto; padding-top: 0.75rem; color: var(--muted); font-size: 0.82rem; }
+.svc-price { font-weight: 700; color: var(--ink); font-size: 0.95rem; }
+.offer-grid { display: grid; gap: 1rem; margin-top: 1.75rem; }
+@media (min-width: 900px) { .offer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.offer { border: 1px solid var(--rule); border-radius: 1.1rem; padding: 1.5rem; background: var(--surface); display: flex; flex-direction: column; gap: 0.4rem; }
+.offer strong { color: var(--ink); font-size: 1.05rem; }
+.offer-price { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; color: var(--accent); }
+.offer p { margin: 0; color: var(--ink-2); font-size: 0.95rem; }
+.pform { margin-top: 4rem; border: 1px solid var(--rule); border-radius: 1.1rem; padding: 1.75rem; background: var(--surface); }
+.pform-grid { display: grid; gap: 1rem; margin-top: 1.25rem; }
+@media (min-width: 768px) { .pform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pform-wide { grid-column: 1 / -1; } }
+.pform label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+.pform input, .pform select, .pform textarea { font: inherit; font-weight: 400; padding: 0.7rem 0.85rem; border-radius: 0.6rem; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); }
+.pform input:focus, .pform select:focus, .pform textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .steps { display: grid; gap: 2rem; margin: 4rem 0 0; padding: 0; list-style: none; counter-reset: step; }
 @media (min-width: 900px) { .steps { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .step { counter-increment: step; padding-top: 1.25rem; border-top: 2px solid var(--ink); }

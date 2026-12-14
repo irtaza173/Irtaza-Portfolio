@@ -2,6 +2,7 @@
 import { SectionHeading } from './motion';
 import { FiLayout, FiServer, FiCloud, FiActivity, FiMail, FiMessageCircle } from 'react-icons/fi';
 import { personalInfo } from '@/data/resume';
+import ProjectForm from './ProjectForm';
 
 const services = [
   {
@@ -9,25 +10,35 @@ const services = [
     title: 'Web apps & dashboards',
     text: 'Fast, responsive front-ends in React, Next.js or Angular: admin panels, customer portals, internal tools.',
     example: 'e.g. ShipBoard, Invoice Creator',
+    price: 'From $1,500',
   },
   {
     icon: FiServer,
     title: 'APIs & integrations',
     text: 'Secure .NET APIs with clean architecture, auth and roles, plus integrations with payment, messaging and third-party systems.',
     example: 'e.g. MedSlot API, ShopFlow',
+    price: 'From $1,500',
   },
   {
     icon: FiCloud,
     title: 'Cloud & DevOps',
     text: 'Deploy on AWS or Azure with Docker and CI/CD pipelines, so every change ships safely and automatically.',
     example: 'AWS Lambda, ECS, S3, GitHub Actions',
+    price: 'From $900',
   },
   {
     icon: FiActivity,
     title: 'Clinic & healthcare software',
     text: 'Patient portals, appointment booking and queue systems built with privacy and real-world clinic workflows in mind.',
     example: 'e.g. QueueLess',
+    price: 'From $4,000',
   },
+];
+
+const offers = [
+  ['Code-health audit', '$600 fixed', 'A written report on your .NET or Angular app: version risks, security issues, slow spots and an upgrade plan with an estimate. 5 working days. Credited if you go ahead with the work.'],
+  ['Fixed-price project', 'From $1,500', 'A scoped build, upgrade or integration with a written quote, weekly demos and a clear finish line.'],
+  ['Monthly care', 'From $400 / month', 'Bug fixes, updates, security patches, monitoring and small features after launch.'],
 ];
 
 const steps = [
@@ -69,10 +80,25 @@ export default function Services() {
                 <h3 className="display-md" style={{ fontSize: '1.2rem' }}>{s.title}</h3>
                 <p>{s.text}</p>
                 <small>{s.example}</small>
+                <span className="svc-price">{s.price}</span>
               </div>
             );
           })}
         </div>
+
+        <h3 className="display-md mt-16">Ways to start</h3>
+        <div className="offer-grid">
+          {offers.map(([title, price, text]) => (
+            <div key={title} className="offer">
+              <strong>{title}</strong>
+              <span className="offer-price">{price}</span>
+              <p>{text}</p>
+            </div>
+          ))}
+        </div>
+        <p className="muted mt-6">
+          Agencies: I also work white-label as a .NET, Angular and AWS engineer under your brand, on US hours.
+        </p>
 
         <h3 className="display-md mt-16">How we&apos;d work together</h3>
         <ol className="steps" style={{ marginTop: '1.75rem' }}>
@@ -84,6 +110,8 @@ export default function Services() {
           ))}
         </ol>
         <p className="muted mt-8">I usually reply within 24 hours.</p>
+
+        <ProjectForm />
       </div>
     </section>
   );
