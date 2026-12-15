@@ -5,12 +5,12 @@ const THEME_KEY = 'portfolio-theme';
 const ThemeContext = createContext(null);
 
 export function ThemeProvider({ children }) {
-  // Start from 'light' so server and client render the same markup; the inline
+  // Start from 'dark' so server and client render the same markup; the inline
   // script in layout.jsx has already set the right class on <html> before paint.
-  const [theme, setTheme] = useState('light');
+  const [theme, setTheme] = useState('dark');
 
   useEffect(() => {
-    if (document.documentElement.classList.contains('dark')) setTheme('dark');
+    if (document.documentElement.classList.contains('light')) setTheme('light');
   }, []);
 
   const toggleTheme = useCallback(() => {

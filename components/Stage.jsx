@@ -9,34 +9,44 @@ import { techIcons } from './techIcons';
 
 const logos = { ...techIcons, GitHub: [SiGithub, '#15171c'], LinkedIn: [FaLinkedinIn, '#0a66c2'] };
 
-/** Which device each section shows, what is on its screen, and the tech logos around it. */
+/**
+ * Which device each section shows, what is on its screen, the tech logos around
+ * it, and `fit`: how many world units fill the slot (smaller = closer shot).
+ */
 const SCENES = {
-  hero: { device: 'laptop', screen: 'projects', logos: ['.NET Core', 'Angular', 'React.js', 'AWS', 'Azure'] },
-  repos: { device: 'laptop', screen: 'repos', logos: ['GitHub', 'Node.js', 'Git'] },
-  build: { device: 'laptop', screen: 'build', logos: ['Angular', 'TypeScript'] },
-  release: { device: 'laptop', screen: 'release', logos: ['AWS', 'Docker', 'CI/CD'] },
-  portal: { device: 'phone', screen: 'portal', logos: ['.NET Core', 'Angular'] },
-  contact: { device: 'card', logos: ['GitHub', 'LinkedIn'] },
+  hero: { device: 'laptop', screen: 'projects', fit: 4, logos: ['.NET Core', 'Angular', 'React.js', 'AWS', 'Azure'] },
+  repos: { device: 'laptop', screen: 'repos', fit: 3.75, logos: ['GitHub', 'Node.js', 'Git'] },
+  build: { device: 'laptop', screen: 'build', fit: 3.75, logos: ['Angular', 'TypeScript'] },
+  release: { device: 'laptop', screen: 'release', fit: 3.75, logos: ['AWS', 'Docker', 'CI/CD'] },
+  portal: { device: 'phone', screen: 'portal', fit: 4.7, logos: ['.NET Core', 'Angular'] },
+  reel: { device: 'reel', fit: 4.1, logos: [] },
+  contact: { device: 'card', fit: 4.7, logos: ['GitHub', 'LinkedIn'] },
 };
+/** Height of the reflecting floor under each device. */
+const FLOOR = { laptop: -1.24, phone: -2.06, reel: -1.16, card: -1.4 };
 const used = [...new Set(Object.values(SCENES).flatMap((s) => s.logos))];
 /** A good still moment of each screen, for reduced motion. */
 const REST = { projects: 0, repos: 6, build: 6, release: 7.5, portal: 3 };
 
 /** Where logo n of a scene floats around the device. */
 const SPOTS = {
-  laptop: [[-2.2, 1.75, -0.5], [2.1, 1.8, -0.5], [2.25, -0.25, 0.8], [-2.25, 0.1, 0.6], [0.1, 2.05, -0.5]],
-  phone: [[-1.65, 0.9, 0.3], [1.65, -0.5, 0.5]],
-  card: [[-1.7, 1.5, 0.4], [1.8, -1.4, 0.5]],
+  hero: [[-2.15, 0.95, -0.3], [2.15, 1.05, -0.3], [2.2, 0.15, 0], [-2.05, -0.02, 0], [2.22, -0.75, 0]],
+  laptop: [[-2.2, 0.35, 0.5], [2.2, 0.85, -0.2], [2.4, -0.35, 0.5]],
+  phone: [[-1.75, 0.9, 0.3], [1.75, -0.4, 0.5]],
+  card: [[-2.25, 1.45, -0.4], [2.2, -0.95, 0.5]],
 };
+
+const spots = (s) => SPOTS[s.screen === 'projects' ? 'hero' : s.device];
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
 
 /**
- * One fixed WebGL canvas behind the page text. Every section with `data-scene`
- * holds an empty `.slot`; the devices travel between slots as the page scrolls.
- * Sections without a scene are opaque and simply cover the canvas.
+ * Layers, back to front: the dark backdrop and its glow, the giant type
+ * (`.layer-back`), this fixed WebGL canvas, then the copy. Every section with
+ * `data-scene` holds an empty `.slot`; the devices travel between slots as the
+ * page scrolls. Sections without a scene are opaque and cover all of it.
  */
 export default function Stage() {
   const ref = useRef(null);
@@ -56,6 +66,7 @@ export default function Stage() {
 
   return (
     <>
+      <div className="backdrop" aria-hidden="true"><i /></div>
       <canvas ref={ref} className="stage" aria-hidden="true" />
       <div ref={icons} hidden aria-hidden="true">
         {used.map((name) => { const [Icon, color] = logos[name]; return <Icon key={name} data-logo={name} color={color} size={256} />; })}
@@ -67,9 +78,9 @@ export default function Stage() {
 function start(THREE, canvas, icons, projects) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  gl.shadowMap.enabled = true;
-  gl.shadowMap.type = THREE.PCFSoftShadowMap;
+  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  gl.autoClear = false;
+  gl.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
   const trash = [];
@@ -81,18 +92,29 @@ function start(THREE, canvas, icons, projects) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide }));
     m.position.set(x, y, z); studio.add(m);
   };
-  panel(20, 20, 20, 0, 0, 0, 0.5); panel(7, 0.1, 5, 0, 8, 0, 6); panel(0.1, 9, 3, -8, 2, 3, 4); panel(0.1, 7, 1.2, 8, 1, 4, 4); panel(6, 2, 0.1, 2, 3, 9, 2);
+  panel(20, 20, 20, 0, 0, 0, 0.12); panel(8, 0.1, 3, 0, 8, -2, 9); panel(0.1, 9, 2, -8, 2, 2, 7); panel(0.1, 8, 1, 8, 1, 3, 6); panel(7, 0.6, 0.1, 0, 5, 9, 3);
   const pmrem = new THREE.PMREMGenerator(gl);
   scene.environment = keep(pmrem.fromScene(studio, 0.03)).texture;
   pmrem.dispose();
 
-  const sun = new THREE.DirectionalLight(0xffffff, 1.8);
-  sun.position.set(-3.5, 7, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 20 });
-  sun.shadow.radius = 6; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02;
-  scene.add(sun);
-  const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(60, 60)), keep(new THREE.ShadowMaterial({ color: 0x140a2c, opacity: 0.26 })));
-  floor.rotation.x = -Math.PI / 2; floor.position.y = -2; floor.receiveShadow = true; scene.add(floor);
+  // Film lighting: soft key from the front, a violet rim from behind, a lilac kicker.
+  const light = (color, power, x, y, z) => { const l = new THREE.DirectionalLight(color, power); l.position.set(x, y, z); scene.add(l); return l; };
+  const key = light('#fff4ea', 2.2, -3, 5, 6);
+  light('#7a5cff', 5, -5, 3, -5);
+  light('#c9b8ff', 3, 6, 2, -3);
+  const glow = new THREE.PointLight('#b9a8ff', 6, 6, 1.6);
+
+  // `world` is drawn twice: upside down for the reflection, then the right way up.
+  const world = new THREE.Group(); scene.add(world);
+  const fadeScene = new THREE.Scene(); const fadeCam = new THREE.Camera();
+  const fade = keep(new THREE.ShaderMaterial({
+    uniforms: { base: { value: 0 }, k: { value: 0.3 } }, transparent: true, depthTest: false, depthWrite: false,
+    // Multiplies what is already on the canvas, so the reflection melts into the page.
+    blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor,
+    vertexShader: 'varying float y; void main(){ y = position.y; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: 'varying float y; uniform float base; uniform float k; void main(){ gl_FragColor = vec4(0., 0., 0., k * pow(clamp(1. - (base - y) / .42, 0., 1.), 1.8)); }',
+  }));
+  const veil = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), fade); veil.frustumCulled = false; fadeScene.add(veil);
 
   /* ── helpers ── */
   const rounded = (w, h, r) => {
@@ -106,7 +128,7 @@ function start(THREE, canvas, icons, projects) {
     const b = Math.min(0.02, d * 0.3);
     const geo = keep(new THREE.ExtrudeGeometry(rounded(w - b * 2, h - b * 2, r), { depth: d - b * 2, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 10 }));
     geo.translate(0, 0, -d / 2 + b);
-    const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return m;
+    const m = new THREE.Mesh(geo, mat); return m;
   };
   const face = (w, h, r, mat) => {
     const geo = keep(new THREE.ShapeGeometry(rounded(w, h, r), 10)); const p = geo.attributes.position;
@@ -119,38 +141,49 @@ function start(THREE, canvas, icons, projects) {
     const g = c.getContext('2d'); g.textBaseline = 'alphabetic';
     return { g, tex, paint: (fn, t, data) => { fn(g, t, data); tex.needsUpdate = true; } };
   };
-  const metal = keep(new THREE.MeshPhysicalMaterial({ color: '#d9dce6', roughness: 0.32, metalness: 0.35, clearcoat: 0.5 }));
-  const black = keep(new THREE.MeshPhysicalMaterial({ color: '#15171c', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }));
+  const metal = keep(new THREE.MeshPhysicalMaterial({ color: '#8d87a6', roughness: 0.3, metalness: 0.85 }));
+  const black = keep(new THREE.MeshPhysicalMaterial({ color: '#0b0913', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }));
   const lit = (tex) => keep(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
   const print = (tex) => keep(new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.45, clearcoat: 0.6, envMapIntensity: 0.6 }));
 
   /* ── devices ── */
-  const root = new THREE.Group(); scene.add(root);
+  const root = new THREE.Group(); world.add(root);
 
   const laptop = new THREE.Group(); root.add(laptop);
   const deck = new THREE.Group(); deck.rotation.x = -Math.PI / 2; deck.position.set(0, -1.15, 0.25); laptop.add(deck);
   deck.add(slab(3.7, 2.4, 0.13, 0.15, metal));
   const keys = paper([1280, 800]); keys.paint(screens.keyboard);
-  const keyFace = face(3.5, 2.2, 0.1, print(keys.tex)); keyFace.position.z = 0.068; keyFace.receiveShadow = true; deck.add(keyFace);
+  const keyFace = face(3.5, 2.2, 0.1, print(keys.tex)); keyFace.position.z = 0.068; deck.add(keyFace);
   const lid = new THREE.Group(); lid.position.set(0, -1.06, -0.93); laptop.add(lid);
   const shell = slab(3.7, 2.42, 0.08, 0.15, metal); shell.position.set(0, 1.21, 0); lid.add(shell);
   const bezel = face(3.64, 2.36, 0.13, black); bezel.position.set(0, 1.21, 0.042); lid.add(bezel);
   const view = paper(screens.LAPTOP); const viewFace = face(3.46, 2.1625, 0.05, lit(view.tex)); viewFace.position.set(0, 1.23, 0.046); lid.add(viewFace);
+  glow.position.set(0, 0, 0.5); laptop.add(glow);
 
   const phone = new THREE.Group(); root.add(phone);
-  phone.add(slab(1.98, 3.98, 0.2, 0.3, black));
-  const app = paper(screens.PHONE); const appFace = face(1.82, 3.822, 0.23, lit(app.tex)); appFace.position.z = 0.103; phone.add(appFace);
+  phone.add(slab(2.02, 4.02, 0.2, 0.31, metal));
+  const rim = face(1.96, 3.96, 0.29, black); rim.position.z = 0.1015; phone.add(rim);
+  const app = paper(screens.PHONE); const appFace = face(1.82, 3.822, 0.23, lit(app.tex)); appFace.position.z = 0.104; phone.add(appFace);
 
   const card = new THREE.Group(); root.add(card);
   card.add(slab(4.2, 2.4, 0.07, 0.1, keep(new THREE.MeshPhysicalMaterial({ color: '#fff3de', roughness: 0.4 }))));
   const front = paper(screens.CARD); const back = paper(screens.CARD);
   const f1 = face(4.16, 2.36, 0.09, print(front.tex)); f1.position.z = 0.037; card.add(f1);
   const f2 = face(4.16, 2.36, 0.09, print(back.tex)); f2.position.z = -0.037; f2.rotation.y = Math.PI; card.add(f2);
-  const devices = { laptop, phone, card };
+
+  // The reel: every project screenshot as a screen of its own.
+  const reel = new THREE.Group(); root.add(reel);
+  const frames = projects.filter((p) => p.image).map((p) => {
+    const m = new THREE.Group(); m.add(slab(3.3, 2.09, 0.07, 0.09, metal));
+    const mat = keep(new THREE.MeshBasicMaterial({ color: '#2a2148', toneMapped: false }));
+    const pic = face(3.2, 2, 0.06, mat); pic.position.z = 0.038; m.add(pic); reel.add(m);
+    return { m, mat, src: p.image, on: false };
+  });
+  const devices = { laptop, phone, card, reel };
 
   /* ── tech logos on round badges ── */
   const badgeSide = keep(new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.3, clearcoat: 1 }));
-  const disc = keep(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 56)); disc.rotateX(Math.PI / 2);
+  const disc = keep(new THREE.CylinderGeometry(0.31, 0.31, 0.08, 56)); disc.rotateX(Math.PI / 2);
   const badges = Object.fromEntries(used.map((name) => {
     const p = paper([256, 256]); p.paint((g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); });
     const svg = icons.querySelector(`[data-logo="${name}"]`)?.cloneNode(true);
@@ -161,8 +194,8 @@ function start(THREE, canvas, icons, projects) {
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
     }
     const group = new THREE.Group(); group.add(new THREE.Mesh(disc, badgeSide));
-    const logo = face(0.74, 0.74, 0.37, lit(p.tex)); logo.position.z = 0.052; group.add(logo);
-    scene.add(group); group.visible = false;
+    const logo = face(0.58, 0.58, 0.29, lit(p.tex)); logo.position.z = 0.042; group.add(logo);
+    world.add(group); group.visible = false;
     return [name, group];
   }));
 
@@ -172,26 +205,35 @@ function start(THREE, canvas, icons, projects) {
   const paintCard = () => { front.paint(screens.cardFront, 0, data); back.paint(screens.cardBack, 0, data); };
   paintCard();
   load('/profile-enhanced.webp').then((i) => { data.photo = i; paintCard(); });
-  Promise.all(projects.filter((p) => p.image).map(async (p) => ({ name: p.name, img: await load(p.image) }))).then((s) => { data.shots = s.filter((x) => x.img); painted = ''; });
+  Promise.all(projects.filter((p) => p.image).map(async (p) => ({ name: p.name, img: await load(p.image) }))).then((s) => { 
+    data.shots = s.filter((x) => x.img); painted = '';
+    s.forEach(({ img }, i) => {
+      if (!img) return;
+      const tex = keep(new THREE.Texture(img)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = gl.capabilities.getMaxAnisotropy(); tex.needsUpdate = true;
+      frames[i].mat.map = tex; frames[i].mat.needsUpdate = true; frames[i].on = true;
+    });
+  });
 
-  const scenes = [...document.querySelectorAll('[data-scene]')].map((el) => ({ ...SCENES[el.dataset.scene], slot: el.querySelector('.slot') }));
+  const scenes = [...document.querySelectorAll('[data-scene]')].map((el) => ({ ...SCENES[el.dataset.scene], el, slot: el.querySelector('.slot') }));
+  const halo = document.querySelector('.backdrop i');
   const caption = document.querySelector('[data-now]');
   // The lid opens once the intro curtain is gone.
   const curtain = document.documentElement.classList.contains('intro-seen') ? 0.15 : Math.max(0.15, 1.75 - performance.now() / 1000);
 
-  let W = 0; let H = 0; let raf = 0; let last = performance.now(); let t = 0; let drawn = true; let painted = ''; let shown = ''; let since = 0;
+  let W = 0; let H = 0; let raf = 0; let last = performance.now(); let t = 0; let drawn = true; let painted = ''; let shown = ''; let since = 0; let active = 0;
   const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; gl.setSize(W, H, false); };
   const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
 
   const turn = { y: 0, x: 0, vy: 0, vx: 0 };
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   let drag = null;
+  const probe = new THREE.Vector3();
   const down = (e) => { if (e.target.classList?.contains('slot')) { drag = [e.clientX, e.clientY]; e.target.classList.add('is-held'); } };
   const move = (e) => {
     if (e.pointerType === 'mouse') { mouse.x = e.clientX / W - 0.5; mouse.y = e.clientY / H - 0.5; }
     if (!drag) return;
     turn.vy = (e.clientX - drag[0]) * 0.009; turn.vx = e.pointerType === 'mouse' ? (e.clientY - drag[1]) * 0.005 : 0;
-    turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.6, 0.8); drag = [e.clientX, e.clientY];
+    turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.13, 0.7); drag = [e.clientX, e.clientY];
   };
   const up = () => { drag = null; document.querySelectorAll('.slot.is-held').forEach((s) => s.classList.remove('is-held')); };
   window.addEventListener('pointerdown', down);
@@ -218,30 +260,40 @@ function start(THREE, canvas, icons, projects) {
     const f = clamp(((line - mid[n]) / (mid[n + 1] - mid[n]) - 0.24) / 0.52); const g = smooth(f);
     const a = boxes[n]; const b = boxes[n + 1]; const from = scenes[n]; const to = scenes[n + 1];
     const cx = mix(a.left + a.width / 2, b.left + b.width / 2, g); const cy = mix(mid[n], mid[n + 1], g);
-    const size = mix(Math.min(a.width, a.height * 1.12), Math.min(b.width, b.height * 1.12), g);
+    const unit = (r, d) => Math.min(r.width, r.height * 1.12) / (d.fit * (W < 1024 && d.logos.length ? 1.24 : 1));
+    const px = mix(unit(a, from), unit(b, to), g); // screen pixels per world unit
 
-    // Point the camera so the group lands exactly on the slot.
+    // How far through its section each shot is: drives the slow push-in and drift.
+    const through = (d) => { const r = d.el.getBoundingClientRect(); return r.height > H * 1.15 ? clamp(-r.top / (r.height - H)) : 0.5; };
+    const pa = through(from); const pb = through(to); const shot = mix(pa, pb, g);
+
+    // Opening shot: start close on the screen, then pull back as the lid opens.
+    const opening = still ? 1 : smooth(clamp((t - curtain) / 1.9));
+    const dolly = (still ? 1 : 1.05 - shot * 0.1) * mix(0.72, 1, opening) * (1 + Math.sin(Math.PI * g) * 0.16);
+    const dist = (H * dolly) / (px * 2 * Math.tan(Math.PI / 12));
+    const rise = clamp(0.15 + turn.x + mouse.sy * 0.18 + Math.sin(Math.PI * g) * 0.22, 0.02, 1);
     cam.aspect = W / H;
-    cam.position.set(0, 1.3, (5.1 * H) / (size * 2 * Math.tan(Math.PI / 12))); cam.lookAt(0, 0, 0);
+    cam.position.set(0, Math.sin(rise) * dist, Math.cos(rise) * dist); cam.lookAt(0, 0, 0);
+    // Point the camera so the group lands exactly on the slot.
     cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+    halo.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%) scale(${0.9 + opening * 0.25 - Math.sin(Math.PI * g) * 0.2})`;
+    halo.style.opacity = opening;
 
     if (!drag) {
-      turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.6, 0.8);
+      turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.13, 0.7);
       const d = Math.exp(-dt * 3.5); turn.vy *= d; turn.vx *= d;
       const home = 1 - Math.exp(-dt * 0.9);
       turn.y += (Math.round(turn.y / (Math.PI * 2)) * Math.PI * 2 - turn.y) * home; turn.x -= turn.x * home;
     }
     const calm = still ? 0 : 1; const ck = 1 - Math.exp(-dt * 4);
     mouse.sx = mix(mouse.sx, mouse.x * calm, ck); mouse.sy = mix(mouse.sy, mouse.y * calm, ck);
-    // Turn the screen a little towards the text beside it.
-    const side = (x) => (W < 1024 ? -0.2 : x > W / 2 ? -0.36 : 0.36);
-    const yaw = mix(side(a.left + a.width / 2), side(b.left + b.width / 2), g);
-    root.rotation.set(0.1 + turn.x + mouse.sy * 0.25, yaw + Math.sin(t * 0.5) * 0.1 * calm + mouse.sx * 0.5 + turn.y, 0);
-    root.position.y = Math.sin(t * 0.9) * 0.04 * calm;
+    // Devices beside the copy turn towards it; centred ones face the visitor.
+    const side = (r, d, p) => (d.device === 'reel' ? 0 : clamp((W / 2 - r.left - r.width / 2) / W, -0.4, 0.4) * 2 - (W < 1024 ? 0.2 : 0) + (p - 0.5) * 0.4 * calm);
+    const yaw = mix(side(a, from, pa), side(b, to, pb), g);
+    root.rotation.y = yaw + Math.sin(t * 0.45) * 0.07 * calm + mouse.sx * 0.45 + turn.y;
 
     // Same device in both sections: the lid closes, the screen changes, it opens again.
     const here = f > 0.5 ? to : from; const same = from.device === to.device;
-    const opening = still ? 1 : smooth(clamp((t - curtain) / 1.4));
     const shut = same ? Math.sin(Math.PI * g) : 0;
     lid.rotation.x = mix(Math.PI / 2, -0.24, opening * (1 - shut));
     for (const [name, d] of Object.entries(devices)) {
@@ -249,6 +301,18 @@ function start(THREE, canvas, icons, projects) {
       d.visible = s > 0.01; d.scale.setScalar(Math.max(0.01, smooth(s)));
     }
     if (!same) root.rotation.y += (1 - Math.abs(f * 2 - 1)) * (f > 0.5 ? -1.6 : 1.6) * calm;
+    if (reel.visible) {
+      const last = frames.length - 1; const want = (to.device === 'reel' ? pb : pa) * last;
+      const i = Math.floor(want); const held = i + smooth(clamp((want - i - 0.25) / 0.5));
+      active = still ? held : mix(active, held, 1 - Math.exp(-dt * 9));
+      frames.forEach(({ m, mat, on }, k) => {
+        const d = k - active; const e = Math.abs(d); const near = Math.min(1, e); const s = Math.sign(d);
+        m.visible = e < 4.5;
+        m.position.set(s * (near * 2.5 + Math.max(0, e - 1) * 1.15), 0, -near * 1.5 - Math.max(0, e - 1) * 0.9);
+        m.rotation.y = -s * near * 0.75;
+        if (on) mat.color.setScalar(mix(1, 0.34, near) * Math.max(0.15, 1 - Math.max(0, e - 1) * 0.28));
+      });
+    }
 
     // Repaint the visible screen: 30 times a second, or only when it changes.
     if (here.screen) {
@@ -270,13 +334,24 @@ function start(THREE, canvas, icons, projects) {
       const wa = i < 0 ? 0 : 1 - (j < 0 ? clamp(f * 2) : g); const wb = j < 0 ? 0 : i < 0 ? clamp(f * 2 - 1) : g;
       const k = (wa + wb) * (still ? 1 : smooth(clamp((t - curtain - 0.9 - Math.max(i, 0) * 0.12) / 0.6)));
       m.visible = k > 0.01; if (!m.visible) continue;
-      const p = i < 0 ? SPOTS[to.device][j] : SPOTS[from.device][i]; const q = j < 0 ? p : SPOTS[to.device][j]; const e = i < 0 ? 1 : g;
+      const p = i < 0 ? spots(to)[j] : spots(from)[i]; const q = j < 0 ? p : spots(to)[j]; const e = i < 0 ? 1 : g;
       const phase = used.indexOf(name) * 1.7;
       m.position.set(mix(p[0], q[0], e) + mouse.sx * 0.3, mix(p[1], q[1], e) + Math.sin(t * 1.1 + phase) * 0.08 * calm, mix(p[2], q[2], e));
       m.rotation.set(Math.sin(t * 0.8 + phase) * 0.12 * calm, Math.sin(t * 0.7 + phase) * 0.35 * calm + turn.y, 0);
       m.scale.setScalar(Math.max(0.01, k));
     }
-    gl.render(scene, cam);
+
+    // Reflection first, faded out downwards, then the real thing on top.
+    const ground = mix(FLOOR[from.device], FLOOR[to.device], g);
+    gl.toneMappingExposure = mix(0.15, 1.05, opening);
+    key.intensity = mix(0, 2.2, opening);
+    cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    fade.uniforms.k.value = W < 1024 ? 0.16 : 0.28;
+    fade.uniforms.base.value = probe.set(0, ground, 0.9).project(cam).y;
+    gl.clear();
+    world.scale.y = -1; world.position.y = 2 * ground; gl.render(scene, cam);
+    gl.render(fadeScene, fadeCam); gl.clearDepth();
+    world.scale.y = 1; world.position.y = 0; gl.render(scene, cam);
   };
   raf = requestAnimationFrame(frame);
 

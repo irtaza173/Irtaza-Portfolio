@@ -8,6 +8,7 @@ import BackToTop from './BackToTop';
 import Navbar from './Navbar';
 import Stage from './Stage';
 import Hero from './Hero';
+import Reel from './Reel';
 import OpenSource from './OpenSource';
 import Skills from './Skills';
 import About from './About';
@@ -34,6 +35,7 @@ export default function Site({ projectsData }) {
             <main id="main">
               <Hero />
               <Highlights />
+              <Reel />
               <OpenSource />
               <Experience />
               <Skills />

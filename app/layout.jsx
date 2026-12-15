@@ -24,13 +24,10 @@ export const metadata = {
 };
 
 export const viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f4f6f9' },
-    { media: '(prefers-color-scheme: dark)', color: '#101116' },
-  ],
+  themeColor: '#0e0b1a',
 };
 
-const themeScript = `(function(){var d=document.documentElement;try{if(localStorage.getItem('portfolio-theme')==='dark'){d.classList.replace('light','dark')}}catch(e){}try{if(sessionStorage.getItem('intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('intro-seen')}}catch(e){d.classList.add('intro-seen')}})();`;
+const themeScript = `(function(){var d=document.documentElement;try{if(localStorage.getItem('portfolio-theme')==='light'){d.classList.replace('dark','light')}}catch(e){}try{if(sessionStorage.getItem('intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('intro-seen')}}catch(e){d.classList.add('intro-seen')}})();`;
 
 const personJsonLd = {
   '@context': 'https://schema.org',
@@ -47,7 +44,7 @@ const personJsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="light" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />

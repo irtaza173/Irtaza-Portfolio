@@ -26,12 +26,12 @@ export default function OpenSource() {
   const liveCount = projects.filter((p) => p.live).length;
 
   return (
-    <section id="projects" className="section">
+    <section id="all-projects" className="section">
       <div className="wrap">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12">
           <div className="max-w-2xl">
             <h2 className="display-lg">
-              Projects<span className="count">{projects.length}</span>
+              All projects<span className="count">{projects.length}</span>
             </h2>
             <p className="muted mt-4 mb-0">
               Things I&apos;ve built in my own time. {liveCount} have a live demo you can try, and all of them have their code on

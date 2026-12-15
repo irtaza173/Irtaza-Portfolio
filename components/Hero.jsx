@@ -1,74 +1,64 @@
 'use client';
-import { motion } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { FiDownload, FiLinkedin } from 'react-icons/fi';
 import { personalInfo, yearsExperience } from '@/data/resume';
 import { useProjects } from '@/context/ProjectsContext';
 
 const ease = [0.22, 1, 0.36, 1];
-const lines = ['I build the software', 'clinics and stores', 'run on every day.'];
+const lines = ['I build the software clinics', 'and stores run on every day.'];
 
+/** Opening shot. The headline sits behind the laptop, the copy in front of it. */
 export default function Hero() {
   const { projects } = useProjects();
   const liveCount = projects.filter((p) => p.live).length;
+  const { scrollY } = useScroll();
+  const back = useTransform(scrollY, [0, 700], [0, 170]);
 
   return (
     <section id="top" className="hero" data-scene="hero">
-      <div className="wrap">
-        <div className="hero-grid">
-          <div>
-            <motion.p className="status" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.6 }}>
-              <span className="status-dot" aria-hidden="true" />
-              Open to remote roles and freelance projects
-            </motion.p>
+      <motion.h1 className="layer-back hero-title" style={{ y: back }}>
+        {lines.map((line, i) => (
+          <span key={line} className="line">
+            <motion.span initial={{ y: '105%' }} animate={{ y: '0%' }} transition={{ delay: 0.25 + i * 0.12, duration: 1.1, ease }}>
+              {line}
+            </motion.span>
+          </span>
+        ))}
+      </motion.h1>
 
-            <h1 className="display-xl hero-title">
-              {lines.map((line, i) => (
-                <span key={line} className="line">
-                  <motion.span
-                    initial={{ y: '105%' }}
-                    animate={{ y: '0%' }}
-                    transition={{ delay: 0.25 + i * 0.1, duration: 0.9, ease }}
-                  >
-                    {line}
-                  </motion.span>
-                </span>
-              ))}
-            </h1>
-
-            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.7, ease }}>
-              <p className="hero-name">
-                <img src="/profile-enhanced.webp" alt="" width="760" height="950" />
-                <span>{personalInfo.name}, {personalInfo.title}</span>
-              </p>
-              <p className="lede m-0">
-                Patient portals, e-commerce platforms and the APIs behind them, built with C#, .NET Core, Angular and
-                React, and deployed on AWS and Azure.
-              </p>
-              <div className="hero-actions">
-                <a href="#start-project" className="btn btn-solid">Start a project</a>
-                <a href="#projects" className="btn btn-line">See my projects</a>
-                <a href="/resume" target="_blank" rel="noopener noreferrer" className="btn btn-line">
-                  <FiDownload size={16} aria-hidden="true" /> Resume
-                </a>
-                <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer" className="btn btn-line" aria-label="LinkedIn">
-                  <FiLinkedin size={16} aria-hidden="true" /> LinkedIn
-                </a>
-              </div>
-            </motion.div>
+      <div className="wide hero-grid">
+        <motion.div className="hero-copy" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8, duration: 0.9, ease }}>
+          <p className="hero-name">
+            <img src="/profile-enhanced.webp" alt="" width="760" height="950" />
+            <span>{personalInfo.name}<small>{personalInfo.title}</small></span>
+          </p>
+          <p className="hero-lede">
+            Patient portals, e-commerce platforms and the APIs behind them, built with C#, .NET Core, Angular and React,
+            and deployed on AWS and Azure.
+          </p>
+          <div className="hero-actions">
+            <a href="#start-project" className="btn btn-solid">Start a project</a>
+            <a href="#projects" className="btn btn-line">See my projects</a>
           </div>
+          <p className="hero-links">
+            <a href="/resume" target="_blank" rel="noopener noreferrer"><FiDownload size={16} aria-hidden="true" /> Resume</a>
+            <a href={personalInfo.linkedin} target="_blank" rel="noopener noreferrer"><FiLinkedin size={16} aria-hidden="true" /> LinkedIn</a>
+          </p>
+        </motion.div>
 
-          <div className="slot">
-            <p className="slot-hint">On screen: <strong data-now>{projects.find((p) => p.image)?.name}</strong></p>
-            <img className="slot-fallback" src="/profile-enhanced.webp" alt="" width="760" height="950" loading="lazy" />
-          </div>
+        <div className="slot">
+          <p className="slot-hint">On screen: <strong data-now>{projects.find((p) => p.image)?.name}</strong></p>
+          <img className="slot-fallback" src="/profile-enhanced.webp" alt="" width="760" height="950" loading="lazy" />
         </div>
 
-        <motion.dl className="facts" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05, duration: 0.8 }}>
-          <div className="fact"><dt>Experience</dt><dd>{yearsExperience} years</dd></div>
-          <div className="fact"><dt>Clients in</dt><dd>USA, Europe, Pakistan</dd></div>
-          <div className="fact"><dt>Open source</dt><dd>{projects.length} projects, {liveCount} live</dd></div>
-          <div className="fact"><dt>Cloud</dt><dd>AWS and Azure</dd></div>
-        </motion.dl>
+        <motion.div className="hero-side" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1, duration: 0.9, ease }}>
+          <p className="status"><span className="status-dot" aria-hidden="true" />Open to remote roles and freelance projects</p>
+          <dl className="facts">
+            <div className="fact"><dt>Experience</dt><dd>{yearsExperience} years</dd></div>
+            <div className="fact"><dt>Clients in</dt><dd>USA, Europe, Pakistan</dd></div>
+            <div className="fact"><dt>Open source</dt><dd>{projects.length} projects, {liveCount} live</dd></div>
+          </dl>
+        </motion.div>
       </div>
     </section>
   );
