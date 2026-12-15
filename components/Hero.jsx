@@ -58,7 +58,7 @@ export default function Hero() {
           </div>
 
           <div className="slot">
-            <p className="slot-hint">Drag to turn it</p>
+            <p className="slot-hint">On screen: <strong data-now>{projects.find((p) => p.image)?.name}</strong></p>
             <img className="slot-fallback" src="/profile-enhanced.webp" alt="" width="760" height="950" loading="lazy" />
           </div>
         </div>

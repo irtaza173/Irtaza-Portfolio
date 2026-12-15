@@ -490,7 +490,8 @@ main > .section-tint:not([data-scene]) { background-color: var(--paper-2); }
 .hero .status { margin-bottom: 1.25rem; }
 .hero .hero-name { margin-top: 1.5rem; }
 .hero .hero-actions { margin-top: 1.5rem; }
-.slot-hint { position: absolute; bottom: 0; left: 0; right: 0; margin: 0; text-align: center; font-size: 0.9rem; color: #ebe3ff; pointer-events: none; }
+.slot-hint { position: absolute; bottom: 0; left: 0; right: 0; margin: 0; text-align: center; font-size: 0.9rem; color: inherit; pointer-events: none; }
+.hero .slot-hint { color: #ebe3ff; }
 .hero-name { display: flex; align-items: center; gap: 0.8rem; }
 .hero-name img { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid var(--cream); }
 .hero .btn-solid { background: var(--cream); border-color: var(--cream); color: #1c1430; }

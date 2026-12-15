@@ -1,7 +1,7 @@
 'use client';
 import { highlights } from '@/data/resume';
 
-// The 3D scene that acts out each result, in the order of `highlights`.
+// The device screen that shows each result, in the order of `highlights`.
 const scenes = ['repos', 'build', 'release', 'portal'];
 
 export default function Highlights() {
@@ -10,7 +10,7 @@ export default function Highlights() {
       {highlights.map((h, i) => (
         <section key={h.title} className={`story story-${scenes[i]}`} data-scene={scenes[i]} aria-labelledby={`impact-${i}`}>
           <div className="wrap story-grid">
-            <div className="slot" />
+            <div className="slot">{scenes[i] === 'portal' && <p className="slot-hint">Illustrated screen, not patient data</p>}</div>
             <div className="story-text">
               {i === 0 && (
                 <div className="story-intro">

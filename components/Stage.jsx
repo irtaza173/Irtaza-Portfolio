@@ -1,247 +1,289 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { COUNT, FORMATIONS, HERO_CYCLE, PALETTE, REST } from '@/lib/formations';
+import { SiGithub } from 'react-icons/si';
+import { FaLinkedinIn } from 'react-icons/fa';
+import { personalInfo } from '@/data/resume';
+import { useProjects } from '@/context/ProjectsContext';
+import * as screens from '@/lib/screens';
+import { techIcons } from './techIcons';
 
-const HOLD = 5.2; // seconds each hero shape stays
-const MORPH = 1.5;
+const logos = { ...techIcons, GitHub: [SiGithub, '#15171c'], LinkedIn: [FaLinkedinIn, '#0a66c2'] };
+
+/** Which device each section shows, what is on its screen, and the tech logos around it. */
+const SCENES = {
+  hero: { device: 'laptop', screen: 'projects', logos: ['.NET Core', 'Angular', 'React.js', 'AWS', 'Azure'] },
+  repos: { device: 'laptop', screen: 'repos', logos: ['GitHub', 'Node.js', 'Git'] },
+  build: { device: 'laptop', screen: 'build', logos: ['Angular', 'TypeScript'] },
+  release: { device: 'laptop', screen: 'release', logos: ['AWS', 'Docker', 'CI/CD'] },
+  portal: { device: 'phone', screen: 'portal', logos: ['.NET Core', 'Angular'] },
+  contact: { device: 'card', logos: ['GitHub', 'LinkedIn'] },
+};
+const used = [...new Set(Object.values(SCENES).flatMap((s) => s.logos))];
+/** A good still moment of each screen, for reduced motion. */
+const REST = { projects: 0, repos: 6, build: 6, release: 7.5, portal: 3 };
+
+/** Where logo n of a scene floats around the device. */
+const SPOTS = {
+  laptop: [[-2.2, 1.75, -0.5], [2.1, 1.8, -0.5], [2.25, -0.25, 0.8], [-2.25, 0.1, 0.6], [0.1, 2.05, -0.5]],
+  phone: [[-1.65, 0.9, 0.3], [1.65, -0.5, 0.5]],
+  card: [[-1.7, 1.5, 0.4], [1.8, -1.4, 0.5]],
+};
+
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
-const blank = () => ({ p: [0, 0, 0], s: [0, 0, 0], r: [0, 0, 0], a: 0, b: 0, m: 0, c: [0, 0, 0] });
 
 /**
  * One fixed WebGL canvas behind the page text. Every section with `data-scene`
- * holds an empty `.slot`; the blocks fly between slots as the page scrolls and
- * rebuild themselves into that section's shape. Sections without a scene are
- * opaque and simply cover the canvas.
+ * holds an empty `.slot`; the devices travel between slots as the page scrolls.
+ * Sections without a scene are opaque and simply cover the canvas.
  */
 export default function Stage() {
   const ref = useRef(null);
+  const icons = useRef(null);
+  const { projects } = useProjects();
 
   useEffect(() => {
     let dead = false;
     let stop = () => {};
     (async () => {
       const THREE = await import('three');
-      const { RoundedBoxGeometry } = await import('three/examples/jsm/geometries/RoundedBoxGeometry.js');
-      if (!dead && ref.current) stop = start(THREE, RoundedBoxGeometry, ref.current);
+      await document.fonts?.ready;
+      if (!dead && ref.current) stop = start(THREE, ref.current, icons.current, projects);
     })().catch(() => document.documentElement.classList.add('no-stage'));
     return () => { dead = true; stop(); };
-  }, []);
+  }, [projects]);
 
-  return <canvas ref={ref} className="stage" aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={ref} className="stage" aria-hidden="true" />
+      <div ref={icons} hidden aria-hidden="true">
+        {used.map((name) => { const [Icon, color] = logos[name]; return <Icon key={name} data-logo={name} color={color} size={256} />; })}
+      </div>
+    </>
+  );
 }
 
-function start(THREE, RoundedBoxGeometry, canvas) {
+function start(THREE, canvas, icons, projects) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = THREE.PCFSoftShadowMap;
-
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
+  const trash = [];
+  const keep = (x) => { trash.push(x); return x; };
 
   // A small photo studio, only used for reflections.
   const studio = new THREE.Scene();
   const panel = (w, h, d, x, y, z, v) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(v, v, v), side: THREE.DoubleSide }));
-    m.position.set(x, y, z);
-    studio.add(m);
+    m.position.set(x, y, z); studio.add(m);
   };
-  panel(20, 20, 20, 0, 0, 0, 0.5); panel(7, 0.1, 5, 0, 8, 0, 7); panel(0.1, 9, 3, -8, 2, 3, 5); panel(0.1, 7, 1.2, 8, 1, 4, 5); panel(6, 2, 0.1, 2, 3, 9, 3);
+  panel(20, 20, 20, 0, 0, 0, 0.5); panel(7, 0.1, 5, 0, 8, 0, 6); panel(0.1, 9, 3, -8, 2, 3, 4); panel(0.1, 7, 1.2, 8, 1, 4, 4); panel(6, 2, 0.1, 2, 3, 9, 2);
   const pmrem = new THREE.PMREMGenerator(gl);
-  const env = pmrem.fromScene(studio, 0.03);
-  scene.environment = env.texture;
+  scene.environment = keep(pmrem.fromScene(studio, 0.03)).texture;
   pmrem.dispose();
 
-  const sun = new THREE.DirectionalLight(0xffffff, 1.9);
-  sun.position.set(-3.5, 7, 5);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  const sun = new THREE.DirectionalLight(0xffffff, 1.8);
+  sun.position.set(-3.5, 7, 5); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -4.5, right: 4.5, top: 4.5, bottom: -4.5, near: 1, far: 20 });
-  sun.shadow.radius = 5;
-  sun.shadow.bias = -0.0008;
-  sun.shadow.normalBias = 0.02;
+  sun.shadow.radius = 6; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.02;
   scene.add(sun);
+  const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(60, 60)), keep(new THREE.ShadowMaterial({ color: 0x140a2c, opacity: 0.26 })));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -2; floor.receiveShadow = true; scene.add(floor);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ color: 0x140a2c, opacity: 0.26 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -2.45;
-  floor.receiveShadow = true;
-  scene.add(floor);
-
-  const geo = new RoundedBoxGeometry(1, 1, 1, 3, 0.12);
-  const mat = new THREE.MeshPhysicalMaterial({ roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.1, envMapIntensity: 0.75 });
-  const mesh = new THREE.InstancedMesh(geo, mat, COUNT);
-  mesh.castShadow = mesh.receiveShadow = true;
-  mesh.frustumCulled = false;
-  const group = new THREE.Group();
-  group.add(mesh);
-  scene.add(group);
-
-  const colors = PALETTE.map((h) => new THREE.Color(h));
-  const tint = new THREE.Color();
-  mesh.setColorAt(0, tint);
-
-  // Per-block randomness: when it leaves, which way it swings.
-  const rnd = [...Array(COUNT)].map((_, i) => {
-    const f = (n) => { const x = Math.sin(i * 127.1 + n * 311.7) * 43758.5453; return x - Math.floor(x); };
-    const a = f(1) * Math.PI * 2; const u = f(2) * 2 - 1; const q = Math.sqrt(1 - u * u);
-    return { late: f(3), x: Math.cos(a) * q, y: u, z: Math.sin(a) * q, spin: (f(4) - 0.5) * 7 };
-  });
-
-  const M = new THREE.Matrix4(); const Q = new THREE.Quaternion(); const E = new THREE.Euler();
-  const P = new THREE.Vector3(); const S = new THREE.Vector3();
-  const A = blank(); const B = blank(); const H = blank();
-
-  const resolve = (o) => {
-    const x = colors[o.a]; const y = colors[o.b];
-    o.c[0] = mix(x.r, y.r, o.m); o.c[1] = mix(x.g, y.g, o.m); o.c[2] = mix(x.b, y.b, o.m);
+  /* ── helpers ── */
+  const rounded = (w, h, r) => {
+    const s = new THREE.Shape(); const x = -w / 2; const y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2);
+    s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+    return s;
   };
-  /** Blend `o` towards `to`; each block travels on its own schedule and arc. */
-  const blend = (o, to, k, r, arc) => {
-    const e = smooth(clamp(k * 1.7 - r.late * 0.7));
-    const b = Math.sin(Math.PI * e) * arc;
-    for (let j = 0; j < 3; j++) {
-      o.p[j] = mix(o.p[j], to.p[j], e); o.s[j] = mix(o.s[j], to.s[j], e);
-      o.r[j] = mix(o.r[j], to.r[j], e); o.c[j] = mix(o.c[j], to.c[j], e);
+  /** A rounded slab lying in the x–y plane, `d` thick, centred on z = 0. */
+  const slab = (w, h, d, r, mat) => {
+    const b = Math.min(0.02, d * 0.3);
+    const geo = keep(new THREE.ExtrudeGeometry(rounded(w - b * 2, h - b * 2, r), { depth: d - b * 2, bevelThickness: b, bevelSize: b, bevelSegments: 3, curveSegments: 10 }));
+    geo.translate(0, 0, -d / 2 + b);
+    const m = new THREE.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; return m;
+  };
+  const face = (w, h, r, mat) => {
+    const geo = keep(new THREE.ShapeGeometry(rounded(w, h, r), 10)); const p = geo.attributes.position;
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute([...Array(p.count)].flatMap((_, i) => [p.getX(i) / w + 0.5, p.getY(i) / h + 0.5]), 2));
+    return new THREE.Mesh(geo, mat);
+  };
+  const paper = ([w, h]) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const tex = keep(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = gl.capabilities.getMaxAnisotropy();
+    const g = c.getContext('2d'); g.textBaseline = 'alphabetic';
+    return { g, tex, paint: (fn, t, data) => { fn(g, t, data); tex.needsUpdate = true; } };
+  };
+  const metal = keep(new THREE.MeshPhysicalMaterial({ color: '#d9dce6', roughness: 0.32, metalness: 0.35, clearcoat: 0.5 }));
+  const black = keep(new THREE.MeshPhysicalMaterial({ color: '#15171c', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }));
+  const lit = (tex) => keep(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  const print = (tex) => keep(new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.45, clearcoat: 0.6, envMapIntensity: 0.6 }));
+
+  /* ── devices ── */
+  const root = new THREE.Group(); scene.add(root);
+
+  const laptop = new THREE.Group(); root.add(laptop);
+  const deck = new THREE.Group(); deck.rotation.x = -Math.PI / 2; deck.position.set(0, -1.15, 0.25); laptop.add(deck);
+  deck.add(slab(3.7, 2.4, 0.13, 0.15, metal));
+  const keys = paper([1280, 800]); keys.paint(screens.keyboard);
+  const keyFace = face(3.5, 2.2, 0.1, print(keys.tex)); keyFace.position.z = 0.068; keyFace.receiveShadow = true; deck.add(keyFace);
+  const lid = new THREE.Group(); lid.position.set(0, -1.06, -0.93); laptop.add(lid);
+  const shell = slab(3.7, 2.42, 0.08, 0.15, metal); shell.position.set(0, 1.21, 0); lid.add(shell);
+  const bezel = face(3.64, 2.36, 0.13, black); bezel.position.set(0, 1.21, 0.042); lid.add(bezel);
+  const view = paper(screens.LAPTOP); const viewFace = face(3.46, 2.1625, 0.05, lit(view.tex)); viewFace.position.set(0, 1.23, 0.046); lid.add(viewFace);
+
+  const phone = new THREE.Group(); root.add(phone);
+  phone.add(slab(1.98, 3.98, 0.2, 0.3, black));
+  const app = paper(screens.PHONE); const appFace = face(1.82, 3.822, 0.23, lit(app.tex)); appFace.position.z = 0.103; phone.add(appFace);
+
+  const card = new THREE.Group(); root.add(card);
+  card.add(slab(4.2, 2.4, 0.07, 0.1, keep(new THREE.MeshPhysicalMaterial({ color: '#fff3de', roughness: 0.4 }))));
+  const front = paper(screens.CARD); const back = paper(screens.CARD);
+  const f1 = face(4.16, 2.36, 0.09, print(front.tex)); f1.position.z = 0.037; card.add(f1);
+  const f2 = face(4.16, 2.36, 0.09, print(back.tex)); f2.position.z = -0.037; f2.rotation.y = Math.PI; card.add(f2);
+  const devices = { laptop, phone, card };
+
+  /* ── tech logos on round badges ── */
+  const badgeSide = keep(new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.3, clearcoat: 1 }));
+  const disc = keep(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 56)); disc.rotateX(Math.PI / 2);
+  const badges = Object.fromEntries(used.map((name) => {
+    const p = paper([256, 256]); p.paint((g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); });
+    const svg = icons.querySelector(`[data-logo="${name}"]`)?.cloneNode(true);
+    if (svg) {
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const img = new Image();
+      img.onload = () => p.paint((g) => g.drawImage(img, 56, 56, 144, 144));
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(svg))}`;
     }
-    o.p[0] += r.x * b; o.p[1] += r.y * b; o.p[2] += r.z * b;
-    o.r[0] += r.spin * b * 0.5; o.r[1] += r.spin * b * 0.4;
-  };
+    const group = new THREE.Group(); group.add(new THREE.Mesh(disc, badgeSide));
+    const logo = face(0.74, 0.74, 0.37, lit(p.tex)); logo.position.z = 0.052; group.add(logo);
+    scene.add(group); group.visible = false;
+    return [name, group];
+  }));
 
-  const heroAt = (i, t, o) => {
-    if (still) { HERO_CYCLE[0](i, REST.hero, o); resolve(o); return; }
-    const len = HOLD + MORPH; const n = Math.floor(t / len); const k = clamp((t - n * len - HOLD) / MORPH);
-    HERO_CYCLE[n % HERO_CYCLE.length](i, t, o); resolve(o);
-    if (k > 0) { HERO_CYCLE[(n + 1) % HERO_CYCLE.length](i, t, H); resolve(H); blend(o, H, k, rnd[i], 0.9); }
-  };
-  const shapeAt = (name, i, t, o) => {
-    if (name === 'hero') return heroAt(i, t, o);
-    FORMATIONS[name](i, still ? REST[name] : t, o);
-    return resolve(o);
-  };
+  /* ── pictures ── */
+  const data = { shots: [], photo: null, person: personalInfo };
+  const load = (src) => new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const paintCard = () => { front.paint(screens.cardFront, 0, data); back.paint(screens.cardBack, 0, data); };
+  paintCard();
+  load('/profile-enhanced.webp').then((i) => { data.photo = i; paintCard(); });
+  Promise.all(projects.filter((p) => p.image).map(async (p) => ({ name: p.name, img: await load(p.image) }))).then((s) => { data.shots = s.filter((x) => x.img); painted = ''; });
 
-  const scenes = [...document.querySelectorAll('[data-scene]')].map((el) => ({ name: el.dataset.scene, slot: el.querySelector('.slot') }));
-  // The opening assembly waits for the intro curtain.
-  const curtain = document.documentElement.classList.contains('intro-seen') ? 0.1 : Math.max(0.1, 1.75 - performance.now() / 1000);
+  const scenes = [...document.querySelectorAll('[data-scene]')].map((el) => ({ ...SCENES[el.dataset.scene], slot: el.querySelector('.slot') }));
+  const caption = document.querySelector('[data-now]');
+  // The lid opens once the intro curtain is gone.
+  const curtain = document.documentElement.classList.contains('intro-seen') ? 0.15 : Math.max(0.15, 1.75 - performance.now() / 1000);
 
-  let W = 0; let Hh = 0; let raf = 0; let last = performance.now(); let t = 0; let drawn = true;
-  const resize = () => {
-    W = canvas.clientWidth; Hh = canvas.clientHeight;
-    gl.setSize(W, Hh, false);
-  };
-  const ro = new ResizeObserver(resize);
-  ro.observe(canvas);
-  resize();
+  let W = 0; let H = 0; let raf = 0; let last = performance.now(); let t = 0; let drawn = true; let painted = ''; let shown = ''; let since = 0;
+  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; gl.setSize(W, H, false); };
+  const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
 
   const turn = { y: 0, x: 0, vy: 0, vx: 0 };
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   let drag = null;
-  const mouse = { x: -1e4, y: -1e4, power: 0, on: false };
-  const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); const inv = new THREE.Matrix4(); const near = new THREE.Vector3();
   const down = (e) => { if (e.target.classList?.contains('slot')) { drag = [e.clientX, e.clientY]; e.target.classList.add('is-held'); } };
   const move = (e) => {
-    mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = e.pointerType === 'mouse';
+    if (e.pointerType === 'mouse') { mouse.x = e.clientX / W - 0.5; mouse.y = e.clientY / H - 0.5; }
     if (!drag) return;
-    turn.vy = (e.clientX - drag[0]) * 0.009;
-    turn.vx = e.pointerType === 'mouse' ? (e.clientY - drag[1]) * 0.006 : 0;
-    turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.9, 0.9);
-    drag = [e.clientX, e.clientY];
+    turn.vy = (e.clientX - drag[0]) * 0.009; turn.vx = e.pointerType === 'mouse' ? (e.clientY - drag[1]) * 0.005 : 0;
+    turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.6, 0.8); drag = [e.clientX, e.clientY];
   };
   const up = () => { drag = null; document.querySelectorAll('.slot.is-held').forEach((s) => s.classList.remove('is-held')); };
-  const leave = () => { mouse.on = false; };
   window.addEventListener('pointerdown', down);
   window.addEventListener('pointermove', move, { passive: true });
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', up);
-  document.documentElement.addEventListener('pointerleave', leave);
 
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
     const dt = clamp((now - last) / 1000, 0, 0.05); // the first frame can predate `last`
     last = now;
-
     const boxes = scenes.map((s) => s.slot.getBoundingClientRect());
-    const seen = boxes.some((b) => b.bottom > -Hh * 0.6 && b.top < Hh * 1.1);
-    if (!seen) {
+    if (!boxes.some((b) => b.bottom > -H * 0.6 && b.top < H * 1.1)) {
       if (drawn) { gl.clear(); drawn = false; }
       return;
     }
-    drawn = true;
-    t += dt;
+    drawn = true; t += dt;
 
     // Which two slots are we between?
-    const line = Hh * (W < 1024 ? 0.34 : 0.5);
+    const line = H * (W < 1024 ? 0.34 : 0.5);
     const mid = boxes.map((b) => b.top + b.height / 2);
     let n = 0;
     while (n < mid.length - 2 && mid[n + 1] < line) n++;
-    const f = clamp(((line - mid[n]) / (mid[n + 1] - mid[n]) - 0.24) / 0.52);
-    const g = smooth(f);
-    const a = boxes[n]; const b = boxes[n + 1];
-    const cx = mix(a.left + a.width / 2, b.left + b.width / 2, g);
-    const cy = mix(mid[n], mid[n + 1], g);
-    const size = mix(Math.min(a.width, a.height), Math.min(b.width, b.height), g);
+    const f = clamp(((line - mid[n]) / (mid[n + 1] - mid[n]) - 0.24) / 0.52); const g = smooth(f);
+    const a = boxes[n]; const b = boxes[n + 1]; const from = scenes[n]; const to = scenes[n + 1];
+    const cx = mix(a.left + a.width / 2, b.left + b.width / 2, g); const cy = mix(mid[n], mid[n + 1], g);
+    const size = mix(Math.min(a.width, a.height * 1.12), Math.min(b.width, b.height * 1.12), g);
 
     // Point the camera so the group lands exactly on the slot.
-    cam.aspect = W / Hh;
-    cam.position.set(0, 1.5, (4.9 * Hh) / (size * 2 * Math.tan(Math.PI / 12)));
-    cam.lookAt(0, 0, 0);
-    cam.setViewOffset(W, Hh, W / 2 - cx, Hh / 2 - cy, W, Hh);
-    cam.updateMatrixWorld();
+    cam.aspect = W / H;
+    cam.position.set(0, 1.3, (5.1 * H) / (size * 2 * Math.tan(Math.PI / 12))); cam.lookAt(0, 0, 0);
+    cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
 
     if (!drag) {
-      turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.9, 0.9);
+      turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.6, 0.8);
       const d = Math.exp(-dt * 3.5); turn.vy *= d; turn.vx *= d;
       const home = 1 - Math.exp(-dt * 0.9);
-      turn.y += (Math.round(turn.y / (Math.PI * 2)) * Math.PI * 2 - turn.y) * home;
-      turn.x -= turn.x * home;
+      turn.y += (Math.round(turn.y / (Math.PI * 2)) * Math.PI * 2 - turn.y) * home; turn.x -= turn.x * home;
     }
-    group.rotation.set(0.16 + turn.x, -0.42 + (still ? 0 : Math.sin(t * 0.45) * 0.34) + turn.y, 0);
-    group.updateMatrixWorld();
+    const calm = still ? 0 : 1; const ck = 1 - Math.exp(-dt * 4);
+    mouse.sx = mix(mouse.sx, mouse.x * calm, ck); mouse.sy = mix(mouse.sy, mouse.y * calm, ck);
+    // Turn the screen a little towards the text beside it.
+    const side = (x) => (W < 1024 ? -0.2 : x > W / 2 ? -0.36 : 0.36);
+    const yaw = mix(side(a.left + a.width / 2), side(b.left + b.width / 2), g);
+    root.rotation.set(0.1 + turn.x + mouse.sy * 0.25, yaw + Math.sin(t * 0.5) * 0.1 * calm + mouse.sx * 0.5 + turn.y, 0);
+    root.position.y = Math.sin(t * 0.9) * 0.04 * calm;
 
-    // Blocks lean away from the pointer.
-    mouse.power = mix(mouse.power, mouse.on && !drag && !still ? 1 : 0, 1 - Math.exp(-dt * 6));
-    ndc.set((mouse.x / W) * 2 - 1, 1 - (mouse.y / Hh) * 2);
-    ray.setFromCamera(ndc, cam);
-    ray.ray.applyMatrix4(inv.copy(group.matrixWorld).invert());
-
-    const open = still ? 1 : clamp((t - curtain) / 1.9);
-    for (let i = 0; i < COUNT; i++) {
-      const r = rnd[i];
-      const single = f >= 1 ? n + 1 : n;
-      shapeAt(scenes[single].name, i, t, A);
-      if (f > 0 && f < 1) { shapeAt(scenes[n + 1].name, i, t, B); blend(A, B, f, r, 1.5); }
-      if (open < 1) {
-        const e = 1 - (1 - clamp(open * 1.8 - r.late * 0.8)) ** 4;
-        for (let j = 0; j < 3; j++) A.s[j] *= e;
-        A.p[0] += r.x * (1 - e) * 5; A.p[1] += r.y * (1 - e) * 5; A.p[2] += r.z * (1 - e) * 5;
-        A.r[0] += r.spin * (1 - e); A.r[1] += r.spin * (1 - e);
-      }
-      P.set(A.p[0], A.p[1], A.p[2]);
-      if (mouse.power > 0.01) {
-        ray.ray.closestPointToPoint(P, near);
-        const d = P.distanceTo(near);
-        if (d < 1.1 && d > 1e-4) P.addScaledVector(near.subVectors(P, near).divideScalar(d), (1 - d / 1.1) ** 2 * 0.55 * mouse.power);
-      }
-      S.set(Math.max(A.s[0], 1e-4), Math.max(A.s[1], 1e-4), Math.max(A.s[2], 1e-4));
-      mesh.setMatrixAt(i, M.compose(P, Q.setFromEuler(E.set(A.r[0], A.r[1], A.r[2])), S));
-      mesh.setColorAt(i, tint.setRGB(A.c[0], A.c[1], A.c[2]));
+    // Same device in both sections: the lid closes, the screen changes, it opens again.
+    const here = f > 0.5 ? to : from; const same = from.device === to.device;
+    const opening = still ? 1 : smooth(clamp((t - curtain) / 1.4));
+    const shut = same ? Math.sin(Math.PI * g) : 0;
+    lid.rotation.x = mix(Math.PI / 2, -0.24, opening * (1 - shut));
+    for (const [name, d] of Object.entries(devices)) {
+      const s = same && from.device === name ? 1 : clamp((from.device === name ? 1 - f * 2 : 0) + (to.device === name ? f * 2 - 1 : 0));
+      d.visible = s > 0.01; d.scale.setScalar(Math.max(0.01, smooth(s)));
     }
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.instanceColor.needsUpdate = true;
+    if (!same) root.rotation.y += (1 - Math.abs(f * 2 - 1)) * (f > 0.5 ? -1.6 : 1.6) * calm;
+
+    // Repaint the visible screen: 30 times a second, or only when it changes.
+    if (here.screen) {
+      if (here.screen !== shown) { shown = here.screen; since = t; painted = ''; }
+      const local = still ? REST[shown] : Math.max(0, t - since - (shown === 'projects' ? 1 : 0.3));
+      let stamp = Math.floor(local * 30);
+      if (shown === 'projects') {
+        const at = local / screens.SHOW; const i = Math.floor(at);
+        if ((at - i) * screens.SHOW < screens.SHOW - 0.8) stamp = `still-${i}`;
+        const now = data.shots[Math.round(at - 0.4) % (data.shots.length || 1)]?.name;
+        if (caption && now && caption.textContent !== now) caption.textContent = now;
+      }
+      if (shown + stamp !== painted) { painted = shown + stamp; (shown === 'portal' ? app : view).paint(screens[shown], local, data); }
+    }
+
+    // Logos always face the visitor.
+    for (const name of used) {
+      const i = from.logos.indexOf(name); const j = to.logos.indexOf(name); const m = badges[name];
+      const wa = i < 0 ? 0 : 1 - (j < 0 ? clamp(f * 2) : g); const wb = j < 0 ? 0 : i < 0 ? clamp(f * 2 - 1) : g;
+      const k = (wa + wb) * (still ? 1 : smooth(clamp((t - curtain - 0.9 - Math.max(i, 0) * 0.12) / 0.6)));
+      m.visible = k > 0.01; if (!m.visible) continue;
+      const p = i < 0 ? SPOTS[to.device][j] : SPOTS[from.device][i]; const q = j < 0 ? p : SPOTS[to.device][j]; const e = i < 0 ? 1 : g;
+      const phase = used.indexOf(name) * 1.7;
+      m.position.set(mix(p[0], q[0], e) + mouse.sx * 0.3, mix(p[1], q[1], e) + Math.sin(t * 1.1 + phase) * 0.08 * calm, mix(p[2], q[2], e));
+      m.rotation.set(Math.sin(t * 0.8 + phase) * 0.12 * calm, Math.sin(t * 0.7 + phase) * 0.35 * calm + turn.y, 0);
+      m.scale.setScalar(Math.max(0.01, k));
+    }
     gl.render(scene, cam);
   };
   raf = requestAnimationFrame(frame);
 
   return () => {
-    cancelAnimationFrame(raf);
-    ro.disconnect();
-    window.removeEventListener('pointerdown', down);
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerup', up);
-    window.removeEventListener('pointercancel', up);
-    document.documentElement.removeEventListener('pointerleave', leave);
-    geo.dispose(); mat.dispose(); env.dispose(); mesh.dispose(); gl.dispose();
+    cancelAnimationFrame(raf); ro.disconnect();
+    window.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move);
+    window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+    trash.forEach((x) => x.dispose()); gl.dispose();
   };
 }
