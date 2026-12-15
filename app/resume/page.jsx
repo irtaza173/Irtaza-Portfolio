@@ -45,7 +45,7 @@ export default function ResumePage() {
           <h2>Professional summary</h2>
           <p>
             Senior Full-Stack Developer with {yearsExperience} years of experience building, integrating and running web
-            applications for healthcare and e-commerce clients in the USA, Europe and Pakistan. Strong in C# / .NET Core,
+            applications end to end for clients in the USA, Europe and Pakistan: front end, APIs, databases, cloud and DevOps. Strong in C# / .NET Core,
             TypeScript / Node.js, Angular and React, with hands-on cloud delivery on AWS and Azure: containerized services
             on ECS, event-driven scheduling, and CI/CD pipelines with approval gates and automatic rollback. Known for
             taking dev builds safely to production, modernizing large legacy codebases, and building secure tooling that

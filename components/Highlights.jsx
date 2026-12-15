@@ -29,7 +29,7 @@ function Shot({ h, scene, i }) {
                 <li key={t}>{t}</li>
               ))}
             </motion.ul>
-            {scene === 'portal' && <motion.p className="story-note" variants={rise}>Screen is an illustration, not patient data.</motion.p>}
+            {scene === 'portal' && <motion.p className="story-note" variants={rise}>Screen is an illustration.</motion.p>}
           </motion.div>
         </div>
       </div>

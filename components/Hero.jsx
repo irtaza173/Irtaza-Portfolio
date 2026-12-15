@@ -5,7 +5,7 @@ import { personalInfo, yearsExperience } from '@/data/resume';
 import { useProjects } from '@/context/ProjectsContext';
 
 const ease = [0.22, 1, 0.36, 1];
-const lines = ['I build the software clinics', 'and stores run on every day.'];
+const lines = ['I build software end to end,', 'from first screen to cloud.'];
 
 /** Opening shot. The headline sits behind the laptop, the copy in front of it. */
 export default function Hero() {
@@ -33,8 +33,8 @@ export default function Hero() {
             <span>{personalInfo.name}<small>{personalInfo.title}</small></span>
           </p>
           <p className="hero-lede">
-            Patient portals, e-commerce platforms and the APIs behind them, built with C#, .NET Core, Angular and React,
-            and deployed on AWS and Azure.
+            I work across the whole product: front end, APIs, databases, cloud and DevOps, with C#, .NET Core, Node.js,
+            Angular and React on AWS and Azure.
           </p>
           <div className="hero-actions">
             <a href="#start-project" className="btn btn-solid">Start a project</a>

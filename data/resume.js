@@ -5,7 +5,7 @@ export const personalInfo = {
   title: 'Senior Full-Stack Developer',
   tagline: 'Whoever said the sky is the limit didn\'t know about the universe.',
   intro:
-    'Your friendly neighborhood Full Stack Developer. I spend my days turning complex business problems into scalable, production-ready systems — from patient portals to e-commerce platforms — using **C#**, **.NET Core**, and modern **JavaScript** frameworks.',
+    'Your friendly neighborhood Full Stack Developer. I spend my days turning complex business problems into scalable, production-ready systems — from the first screen to the cloud — using **C#**, **.NET Core**, and modern **JavaScript** frameworks.',
   email: 'irtazashah39@gmail.com',
   phone: '+92 335 9875527',
   location: 'Islamabad, Pakistan',
@@ -14,12 +14,12 @@ export const personalInfo = {
   resumeUrl: '/resume',
 };
 
-export const summary = `Senior Full-Stack Developer with 6 years of experience building, integrating and running web applications for healthcare and e-commerce clients in the USA, Europe and Pakistan. Strong in C# / .NET Core, TypeScript / Node.js, Angular and React, with hands-on cloud delivery on AWS and Azure.`;
+export const summary = `Senior Full-Stack Developer with 6 years of experience building, integrating and running web applications end to end for clients in the USA, Europe and Pakistan. Strong in C# / .NET Core, TypeScript / Node.js, Angular and React, with hands-on cloud delivery on AWS and Azure.`;
 
 export const yearsExperience = 6;
 
 export const aboutSections = [
-  `I'm a senior full-stack developer with 6 years of experience building, integrating and running web applications for healthcare and e-commerce clients in the USA, Europe and Pakistan.`,
+  `I'm a senior full-stack developer with 6 years of experience building, integrating and running web applications end to end for clients in the USA, Europe and Pakistan.`,
   `Most of my work sits where the frontend, the API and the cloud meet: C# / .NET Core and TypeScript / Node.js services, Angular and React front ends, and delivery on AWS and Azure with containerized services, event-driven scheduling and CI/CD pipelines with approval gates and automatic rollback.`,
   `Teams bring me in to take dev builds safely to production, to modernize large legacy codebases, and to build secure tooling that other teams can reuse.`,
 ];
@@ -36,8 +36,8 @@ export const highlights = [
   {
     figure: '30 → 3',
     unit: 'minutes',
-    title: 'Build-time target for a hospital SPA',
-    text: 'Leading the move of a large Angular 11 hospital-operations app to an Angular Nx modular architecture, with dead-code removal and security hardening.',
+    title: 'Build-time target for a large web app',
+    text: 'Leading the move of a large Angular 11 app to an Angular Nx modular architecture, with dead-code removal and security hardening.',
     tags: ['Angular', 'Nx', 'Refactoring'],
   },
   {
@@ -48,10 +48,10 @@ export const highlights = [
     tags: ['AWS ECS', 'EventBridge', 'CloudWatch'],
   },
   {
-    figure: 'MYIDC',
-    unit: 'patient portal in production',
-    title: 'Reports and bookings online for patients',
-    text: 'Medical-report access, appointment booking and profile management, backed by .NET Core APIs connected to lab and reporting systems.',
+    figure: 'Full stack',
+    unit: 'web portal in production',
+    title: 'Every layer, built and looked after',
+    text: 'Documents, bookings and profile screens in front, with secure .NET Core APIs, sign-in and links to internal and reporting systems behind them.',
     tags: ['.NET Core', 'Angular', 'Auth'],
   },
 ];
@@ -96,7 +96,7 @@ export const experience = [
     location: 'Remote, U.S. Pacific hours',
     period: 'Oct 2026 – Present',
     highlights: [
-      'For a U.S. healthcare client, rebuilt a .NET data-integration pipeline in TypeScript on AWS ECS: it pulls data from a vendor portal and SQL Server, generates PDF reports and delivers them to an outbound document queue on a monthly EventBridge schedule.',
+      'For a U.S. client, rebuilt a .NET data-integration pipeline in TypeScript on AWS ECS: it pulls data from a vendor portal and SQL Server, generates PDF reports and delivers them to an outbound document queue on a monthly EventBridge schedule.',
       'Designed the dev → test → prod release flow: branching strategy, per-environment configuration, a scripted database setup stage, manual approval gate, post-deploy health checks and automatic rollback.',
       'Prepared the service for production: CloudWatch alarms and failure alerts, a dedicated least-privilege app database login, credential rotation, and resource tagging and monitoring.',
       'Built an interactive migration tool (CLI + wizard, shipped as a .exe) that moved 70+ repositories from an on-premises Git server to GitHub with full history and branch protection, blocking any repo with secrets until fixed.',
@@ -109,10 +109,10 @@ export const experience = [
     location: 'Islamabad, Pakistan',
     period: 'Feb 2025 – Present',
     highlights: [
-      'Develop and maintain the MYIDC Patient Portal: medical-report access, appointment booking and profile management.',
-      'Build .NET Core REST APIs that connect portal features with internal, laboratory and reporting systems.',
-      'Implement authentication and authorization controls that secure patient-facing features and API resources.',
-      'Lead the modernization of a large Angular 11 hospital-operations SPA into an Angular Nx modular architecture, targeting a build-time cut from ~30 min to 2–3 min, with dead-code removal and security hardening.',
+      'Develop and maintain a customer web portal: document access, online booking and profile management.',
+      'Build .NET Core REST APIs that connect portal features with internal and reporting systems.',
+      'Implement authentication and authorization controls that secure user-facing features and API resources.',
+      'Lead the modernization of a large Angular 11 operations SPA into an Angular Nx modular architecture, targeting a build-time cut from ~30 min to 2–3 min, with dead-code removal and security hardening.',
       'Troubleshoot production issues, review Entity Framework queries, and support testing, releases and code reviews.',
     ],
   },
@@ -122,7 +122,7 @@ export const experience = [
     location: 'Denmark (Remote)',
     period: 'Mar 2023 – Jan 2025',
     highlights: [
-      'Developed Hello Retail commerce features: product browsing, product management, cart and checkout.',
+      'Developed customer-facing web features end to end, from product screens to the APIs behind them.',
       'Built .NET Core APIs and integrated them with Angular and React front ends.',
       'Applied JWT-based access patterns and managed client–server data flow across features.',
       'Improved frontend rendering, usability and maintainability through issue investigation and refactoring.',
@@ -155,19 +155,19 @@ export const experience = [
 export const projects = {
   web: [
     {
-      name: 'MyIDC Patient Portal',
+      name: 'Customer web portal',
       company: 'Islamabad Diagnostic Centre',
       description:
-        'A healthcare web application enabling patients to securely access medical reports, book appointments, and manage profiles — improving operational efficiency for clinics.',
+        'A secure web portal where customers open their documents, book online and manage their profile, connected to internal systems.',
       tags: ['.NET Core', 'React.js', 'JWT', 'Entity Framework', 'Azure'],
       color: 'from-emerald-500/20 to-teal-500/20',
       accent: 'text-emerald-400',
     },
     {
-      name: 'Hello Retail Commerce App',
+      name: 'Customer-facing web platform',
       company: 'Embrace IT',
       description:
-        'A full-featured e-commerce platform supporting product browsing, shopping cart management, and secure checkout workflows.',
+        'A web platform with Angular and React front ends, .NET Core APIs and secure user workflows.',
       tags: ['.NET Core', 'React.js', 'Angular', 'REST API', 'JWT'],
       color: 'from-indigo-500/20 to-purple-500/20',
       accent: 'text-indigo-400',
@@ -188,9 +188,9 @@ export const projects = {
 export const openSource = [
   {
     name: 'QueueLess',
-    subtitle: 'Clinic queue & token system',
+    subtitle: 'Queue & token system',
     description:
-      'Digital tokens for clinics: reception, staff counters, a live TV board that calls tokens aloud, and a phone page where patients track their wait. Screens sync live across tabs.',
+      'Digital tokens for busy front desks: reception, staff counters, a live TV board that calls tokens aloud, and a phone page where visitors track their wait. Screens sync live across tabs.',
     tags: ['Next.js 16', 'React 19', 'TypeScript', 'Web Speech API'],
     stack: 'Next.js',
     image: '/projects/queueless.webp',
@@ -238,7 +238,7 @@ export const openSource = [
     name: 'MedSlot API',
     subtitle: 'Appointment booking REST API',
     description:
-      'Clinic booking API with JWT roles, a slot engine, double-booking protection down to a filtered unique index, and RFC 7807 errors.',
+      'Booking API with JWT roles, a slot engine, double-booking protection down to a filtered unique index, and RFC 7807 errors.',
     tags: ['.NET 10', 'EF Core', 'Clean Architecture', 'JWT'],
     stack: '.NET',
     image: '/projects/medslot.webp',
@@ -248,7 +248,7 @@ export const openSource = [
     name: 'ShopFlow',
     subtitle: 'Event-driven microservices',
     description:
-      'E-commerce backend where .NET services talk only through RabbitMQ events behind a YARP gateway, with all-or-nothing stock reservation.',
+      'Order-processing backend where .NET services talk only through RabbitMQ events behind a YARP gateway, with all-or-nothing stock reservation.',
     tags: ['.NET 10', 'RabbitMQ', 'YARP', 'Docker Compose'],
     stack: '.NET',
     image: '/projects/shopflow.webp',

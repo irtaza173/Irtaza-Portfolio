@@ -28,9 +28,9 @@ const services = [
   },
   {
     icon: FiActivity,
-    title: 'Clinic & healthcare software',
-    text: 'Patient portals, appointment booking and queue systems built with privacy and real-world clinic workflows in mind.',
-    example: 'e.g. QueueLess',
+    title: 'Complete products',
+    text: 'One developer for the whole build: design, front end, API, database, deployment and support, from first idea to launch.',
+    example: 'e.g. Splitly, QueueLess',
     price: 'From $4,000',
   },
 ];
@@ -59,7 +59,7 @@ export default function Services() {
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-12">
           <SectionHeading
             title="Have a project in mind?"
-            sub="I take on freelance and contract work for startups, clinics and businesses: new products, rescues of existing ones, or extra hands for your team."
+            sub="I take on freelance and contract work for startups, agencies and companies: new products, rescues of existing ones, or extra hands for your team."
           />
           <div className="flex flex-wrap gap-3 lg:mb-14">
             <a href={`mailto:${personalInfo.email}?subject=${subject}&body=${body}`} className="btn btn-solid">

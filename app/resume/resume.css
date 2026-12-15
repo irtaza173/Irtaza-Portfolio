@@ -58,3 +58,4 @@
 .resume h2 { font-weight: 650; }
 .r-job h3 { font-weight: 650; }
 .r-job h3 span { font-weight: 600; }
+@media print { html, html.dark, body { color-scheme: light !important; background: #fff !important; } }

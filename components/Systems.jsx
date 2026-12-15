@@ -6,7 +6,7 @@ export default function Systems() {
   return (
     <section id="work" className="section section-tint">
       <div className="wrap">
-        <SectionHeading title="Production systems" sub="Software I built for employers and clients, in use by real patients, shoppers and teams." />
+        <SectionHeading title="Production systems" sub="Software I built for employers and clients, in use by real people every day." />
         <div className="rows">
           {projects.web.map((p) => (
             <article key={p.name} className="row">

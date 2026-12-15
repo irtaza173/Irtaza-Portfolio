@@ -45,7 +45,7 @@ export default function Experience() {
       <div className="wrap">
         <SectionHeading
           title="Experience"
-          sub="Six years of shipping production software for healthcare, retail and enterprise clients in the USA, Europe and Pakistan. Newest first."
+          sub="Six years of shipping production software, front end to cloud, for clients in the USA, Europe and Pakistan. Newest first."
         />
 
         <div ref={ref} className="graph">
