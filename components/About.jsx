@@ -11,6 +11,9 @@ export default function About() {
             I care about software that keeps working after launch: clear architecture, honest estimates and code the next
             developer can read.
           </p>
+          <figure className="portrait">
+            <img src="/profile-enhanced.webp" alt="Portrait of Irtaza Nadeem" width="760" height="950" loading="lazy" />
+          </figure>
         </div>
         <div className="about-body">
           {aboutSections.map((paragraph) => (

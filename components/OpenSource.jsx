@@ -6,6 +6,18 @@ import { personalInfo } from '@/data/resume';
 import { useProjects } from '@/context/ProjectsContext';
 import { SectionHeading } from './motion';
 
+// The screenshot tips towards the pointer.
+const tilt = (e) => {
+  if (e.pointerType !== 'mouse') return;
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 16}deg`);
+  e.currentTarget.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 12}deg`);
+};
+const untilt = (e) => {
+  e.currentTarget.style.removeProperty('--rx');
+  e.currentTarget.style.removeProperty('--ry');
+};
+
 export default function OpenSource() {
   const { projects, source } = useProjects();
   const [filter, setFilter] = useState('All');
@@ -60,6 +72,8 @@ export default function OpenSource() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="project-shot"
+                  onPointerMove={tilt}
+                  onPointerLeave={untilt}
                   aria-label={`${p.live ? 'Open the live demo of' : 'View the code of'} ${p.name}`}
                 >
                   {p.image ? (

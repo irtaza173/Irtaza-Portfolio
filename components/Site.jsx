@@ -6,6 +6,7 @@ import IntroLoader from './IntroLoader';
 import ScrollProgress from './ScrollProgress';
 import BackToTop from './BackToTop';
 import Navbar from './Navbar';
+import Stage from './Stage';
 import Hero from './Hero';
 import OpenSource from './OpenSource';
 import Skills from './Skills';
@@ -29,6 +30,7 @@ export default function Site({ projectsData }) {
             <IntroLoader />
             <ScrollProgress />
             <Navbar />
+            <Stage />
             <main id="main">
               <Hero />
               <Highlights />

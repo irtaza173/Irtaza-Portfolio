@@ -23,12 +23,17 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="section contact">
+    <section id="contact" className="section contact" data-scene="contact">
       <div className="wrap">
-        <h2 className="display-lg" style={{ color: 'inherit' }}>Let&apos;s talk.</h2>
-        <p className="muted mt-4 mb-10 max-w-xl">
-          The fastest way to reach me is email. Tell me what you&apos;re building and I&apos;ll reply within a day.
-        </p>
+        <div className="contact-head">
+          <div>
+            <h2 className="display-lg" style={{ color: 'inherit' }}>Let&apos;s talk.</h2>
+            <p className="muted mt-4 mb-10 max-w-xl">
+              The fastest way to reach me is email. Tell me what you&apos;re building and I&apos;ll reply within a day.
+            </p>
+          </div>
+          <div className="slot" />
+        </div>
         <a href={`mailto:${personalInfo.email}`} className="contact-email">{personalInfo.email}</a>
         <div className="flex flex-wrap gap-3 mt-8">
           <a href={`mailto:${personalInfo.email}`} className="btn btn-accent">

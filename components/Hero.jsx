@@ -2,7 +2,6 @@
 import { motion } from 'framer-motion';
 import { FiDownload, FiLinkedin } from 'react-icons/fi';
 import { personalInfo, yearsExperience } from '@/data/resume';
-import { techIcons } from './techIcons';
 import { useProjects } from '@/context/ProjectsContext';
 
 const ease = [0.22, 1, 0.36, 1];
@@ -13,8 +12,7 @@ export default function Hero() {
   const liveCount = projects.filter((p) => p.live).length;
 
   return (
-    <section id="top" className="hero">
-      <div className="hero-bg" aria-hidden="true" />
+    <section id="top" className="hero" data-scene="hero">
       <div className="wrap">
         <div className="hero-grid">
           <div>
@@ -38,7 +36,10 @@ export default function Hero() {
             </h1>
 
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.7, ease }}>
-              <p className="hero-name">{personalInfo.name}, {personalInfo.title}</p>
+              <p className="hero-name">
+                <img src="/profile-enhanced.webp" alt="" width="760" height="950" />
+                <span>{personalInfo.name}, {personalInfo.title}</span>
+              </p>
               <p className="lede m-0">
                 Patient portals, e-commerce platforms and the APIs behind them, built with C#, .NET Core, Angular and
                 React, and deployed on AWS and Azure.
@@ -56,49 +57,10 @@ export default function Hero() {
             </motion.div>
           </div>
 
-          <figure className="portrait m-0">
-            <div className="portrait-panel" aria-hidden="true" />
-            <motion.div
-              className="portrait-frame"
-              initial={{ opacity: 0, clipPath: 'inset(12% 12% 12% 12% round 1.25rem)' }}
-              animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0% round 1.25rem)' }}
-              transition={{ delay: 0.35, duration: 1.1, ease }}
-            >
-              <img
-                src="/profile-enhanced.webp"
-                alt="Portrait of Irtaza Nadeem"
-                width="760"
-                height="950"
-                onError={(e) => {
-                  e.currentTarget.src = '/profile.png';
-                }}
-              />
-            </motion.div>
-            <motion.div
-              className="portrait-badge portrait-badge-years"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 1.1, duration: 0.6, ease }}
-            >
-              <strong>{yearsExperience}</strong>
-              <span>years building<br />production software</span>
-            </motion.div>
-            <motion.div
-              className="portrait-badge portrait-badge-stack"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 1.25, duration: 0.6, ease }}
-            >
-              {['.NET Core', 'Angular', 'React.js', 'AWS', 'Azure'].map((t) => {
-                const [Icon, color] = techIcons[t];
-                return <Icon key={t} title={t} style={{ color }} />;
-              })}
-            </motion.div>
-            <figcaption className="portrait-caption">
-              <span><strong>Islamabad</strong>, Pakistan</span>
-              <span>Remote for US &amp; EU teams</span>
-            </figcaption>
-          </figure>
+          <div className="slot">
+            <p className="slot-hint">Drag to turn it</p>
+            <img className="slot-fallback" src="/profile-enhanced.webp" alt="" width="760" height="950" loading="lazy" />
+          </div>
         </div>
 
         <motion.dl className="facts" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.05, duration: 0.8 }}>
