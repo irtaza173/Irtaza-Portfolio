@@ -193,7 +193,7 @@ export const openSource = [
       'Digital tokens for busy front desks: reception, staff counters, a live TV board that calls tokens aloud, and a phone page where visitors track their wait. Screens sync live across tabs.',
     tags: ['Next.js 16', 'React 19', 'TypeScript', 'Web Speech API'],
     stack: 'Next.js',
-    image: '/projects/queueless.webp',
+    image: '/projects/queueless-board.webp',
     live: 'https://irtaza-queueless.vercel.app',
     github: 'https://github.com/irtaza173/Clinic-Queue-System',
     isNew: true,
