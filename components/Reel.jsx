@@ -1,6 +1,6 @@
 'use client';
 import { useRef, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { useMotionValueEvent, useScroll } from 'framer-motion';
 import { FiArrowLeft, FiArrowRight, FiExternalLink, FiGithub } from 'react-icons/fi';
 import { useProjects } from '@/context/ProjectsContext';
 
@@ -32,12 +32,10 @@ export default function Reel() {
         <div className="slot" />
         <div className="wide reel-foot">
           <div className="reel-title" aria-live="polite">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={p.name} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.28 }}>
+            <div key={p.name} className="reel-swap">
                 <h3>{p.name}</h3>
                 <p>{p.subtitle}</p>
-              </motion.div>
-            </AnimatePresence>
+              </div>
           </div>
           <div className="reel-actions">
             {p.live && <a href={p.live} target="_blank" rel="noopener noreferrer" className="btn btn-solid"><FiExternalLink size={16} aria-hidden="true" /> Try the demo</a>}

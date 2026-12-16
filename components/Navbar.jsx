@@ -65,9 +65,6 @@ export default function Navbar() {
                 className={`nav-link ${isActive ? 'is-active' : ''}`}
                 aria-current={isActive ? 'true' : undefined}
               >
-                {isActive && (
-                  <motion.span layoutId="nav-active" className="nav-active-bg" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />
-                )}
                 {link.label}
               </a>
             );

@@ -41,6 +41,8 @@ const spots = (s) => SPOTS[s.screen === 'projects' ? 'hero' : s.device];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const smooth = (t) => t * t * (3 - 2 * t);
+/** Hands the main thread back, so building the stage never freezes the page. */
+const breathe = () => new Promise((r) => setTimeout(r, 0));
 
 /**
  * Layers, back to front: the dark backdrop and its glow, the giant type
@@ -59,8 +61,8 @@ export default function Stage() {
     (async () => {
       const THREE = await import('three');
       await document.fonts?.ready;
-      if (!dead && ref.current) stop = start(THREE, ref.current, icons.current, projects);
-    })().catch(() => document.documentElement.classList.add('no-stage'));
+      if (!dead && ref.current) await start(THREE, ref.current, icons.current, projects, () => dead, (fn) => { stop = fn; });
+    })().catch(() => !dead && document.documentElement.classList.add('no-stage'));
     return () => { dead = true; stop(); };
   }, [projects]);
 
@@ -75,16 +77,22 @@ export default function Stage() {
   );
 }
 
-function start(THREE, canvas, icons, projects) {
+async function start(THREE, canvas, icons, projects, isDead, onStop) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+  const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  // Start at a resolution any laptop can hold; `frame` lowers it if the device struggles.
+  const sharp = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.5 : 1.25);
+  const LEVELS = [1, 0.85, 0.7];
+  let level = 0;
+  gl.setPixelRatio(sharp);
   gl.autoClear = false;
   gl.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
   const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
   const trash = [];
   const keep = (x) => { trash.push(x); return x; };
+  let cleanup = () => {};
+  onStop(() => { cleanup(); trash.forEach((x) => x.dispose()); gl.dispose(); });
 
   // A small photo studio, only used for reflections.
   const studio = new THREE.Scene();
@@ -96,6 +104,8 @@ function start(THREE, canvas, icons, projects) {
   const pmrem = new THREE.PMREMGenerator(gl);
   scene.environment = keep(pmrem.fromScene(studio, 0.03)).texture;
   pmrem.dispose();
+  await breathe();
+  if (isDead()) return;
 
   // Film lighting: soft key from the front, a violet rim from behind, a lilac kicker.
   const light = (color, power, x, y, z) => { const l = new THREE.DirectionalLight(color, power); l.position.set(x, y, z); scene.add(l); return l; };
@@ -135,16 +145,21 @@ function start(THREE, canvas, icons, projects) {
     geo.setAttribute('uv', new THREE.Float32BufferAttribute([...Array(p.count)].flatMap((_, i) => [p.getX(i) / w + 0.5, p.getY(i) / h + 0.5]), 2));
     return new THREE.Mesh(geo, mat);
   };
-  const paper = ([w, h]) => {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const tex = keep(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = gl.capabilities.getMaxAnisotropy();
-    const g = c.getContext('2d'); g.textBaseline = 'alphabetic';
+  const papers = [];
+  /** A canvas used as a texture. `moving` ones repaint often, so they are smaller and skip mipmaps. */
+  const paper = ([w, h], moving = false) => {
+    const k = moving ? 0.75 : 1;
+    const c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
+    const tex = keep(new THREE.CanvasTexture(c)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    if (moving) { tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; }
+    papers.push(tex);
+    const g = c.getContext('2d', { alpha: false }); g.textBaseline = 'alphabetic'; g.scale(k, k);
     return { g, tex, paint: (fn, t, data) => { fn(g, t, data); tex.needsUpdate = true; } };
   };
-  const metal = keep(new THREE.MeshPhysicalMaterial({ color: '#8d87a6', roughness: 0.3, metalness: 0.85 }));
-  const black = keep(new THREE.MeshPhysicalMaterial({ color: '#0b0913', roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }));
+  const metal = keep(new THREE.MeshStandardMaterial({ color: '#8d87a6', roughness: 0.3, metalness: 0.85 }));
+  const black = keep(new THREE.MeshStandardMaterial({ color: '#0b0913', roughness: 0.25 }));
   const lit = (tex) => keep(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-  const print = (tex) => keep(new THREE.MeshPhysicalMaterial({ map: tex, roughness: 0.45, clearcoat: 0.6, envMapIntensity: 0.6 }));
+  const print = (tex) => keep(new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, envMapIntensity: 0.6 }));
 
   /* ── devices ── */
   const root = new THREE.Group(); world.add(root);
@@ -157,32 +172,38 @@ function start(THREE, canvas, icons, projects) {
   const lid = new THREE.Group(); lid.position.set(0, -1.06, -0.93); laptop.add(lid);
   const shell = slab(3.7, 2.42, 0.08, 0.15, metal); shell.position.set(0, 1.21, 0); lid.add(shell);
   const bezel = face(3.64, 2.36, 0.13, black); bezel.position.set(0, 1.21, 0.042); lid.add(bezel);
-  const view = paper(screens.LAPTOP); const viewFace = face(3.46, 2.1625, 0.05, lit(view.tex)); viewFace.position.set(0, 1.23, 0.046); lid.add(viewFace);
-  glow.position.set(0, 0, 0.5); laptop.add(glow);
+  const view = paper(screens.LAPTOP, true); const viewFace = face(3.46, 2.1625, 0.05, lit(view.tex)); viewFace.position.set(0, 1.23, 0.046); lid.add(viewFace);
+  // The light stays in the scene and only dims: adding or removing one rebuilds every shader.
+  glow.position.set(0, 0, 0.5); root.add(glow);
+  await breathe();
 
   const phone = new THREE.Group(); root.add(phone);
   phone.add(slab(2.02, 4.02, 0.2, 0.31, metal));
   const rim = face(1.96, 3.96, 0.29, black); rim.position.z = 0.1015; phone.add(rim);
-  const app = paper(screens.PHONE); const appFace = face(1.82, 3.822, 0.23, lit(app.tex)); appFace.position.z = 0.104; phone.add(appFace);
+  const app = paper(screens.PHONE, true); const appFace = face(1.82, 3.822, 0.23, lit(app.tex)); appFace.position.z = 0.104; phone.add(appFace);
 
   const card = new THREE.Group(); root.add(card);
-  card.add(slab(4.2, 2.4, 0.07, 0.1, keep(new THREE.MeshPhysicalMaterial({ color: '#fff3de', roughness: 0.4 }))));
+  card.add(slab(4.2, 2.4, 0.07, 0.1, keep(new THREE.MeshStandardMaterial({ color: '#fff3de', roughness: 0.4 }))));
   const front = paper(screens.CARD); const back = paper(screens.CARD);
   const f1 = face(4.16, 2.36, 0.09, print(front.tex)); f1.position.z = 0.037; card.add(f1);
   const f2 = face(4.16, 2.36, 0.09, print(back.tex)); f2.position.z = -0.037; f2.rotation.y = Math.PI; card.add(f2);
 
+  await breathe();
+  if (isDead()) return;
+
   // The reel: every project screenshot as a screen of its own.
   const reel = new THREE.Group(); root.add(reel);
+  const blank = keep(new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)); blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
   const frames = projects.filter((p) => p.image).map((p) => {
     const m = new THREE.Group(); m.add(slab(3.3, 2.09, 0.07, 0.09, metal));
-    const mat = keep(new THREE.MeshBasicMaterial({ color: '#2a2148', toneMapped: false }));
+    const mat = keep(new THREE.MeshBasicMaterial({ map: blank, color: '#2a2148', toneMapped: false }));
     const pic = face(3.2, 2, 0.06, mat); pic.position.z = 0.038; m.add(pic); reel.add(m);
     return { m, mat, src: p.image, on: false };
   });
   const devices = { laptop, phone, card, reel };
 
   /* ── tech logos on round badges ── */
-  const badgeSide = keep(new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.3, clearcoat: 1 }));
+  const badgeSide = keep(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.3 }));
   const disc = keep(new THREE.CylinderGeometry(0.31, 0.31, 0.08, 56)); disc.rotateX(Math.PI / 2);
   const badges = Object.fromEntries(used.map((name) => {
     const p = paper([256, 256]); p.paint((g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 256, 256); });
@@ -201,32 +222,62 @@ function start(THREE, canvas, icons, projects) {
 
   /* ── pictures ── */
   const data = { shots: [], photo: null, person: personalInfo };
-  const load = (src) => new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+  const load = (src) => new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => i.decode().then(() => ok(i), () => ok(i)); i.onerror = () => ok(null); i.src = src; });
   const paintCard = () => { front.paint(screens.cardFront, 0, data); back.paint(screens.cardBack, 0, data); };
   paintCard();
   load('/profile-enhanced.webp').then((i) => { data.photo = i; paintCard(); });
-  Promise.all(projects.filter((p) => p.image).map(async (p) => ({ name: p.name, img: await load(p.image) }))).then((s) => { 
-    data.shots = s.filter((x) => x.img); painted = '';
-    s.forEach(({ img }, i) => {
-      if (!img) return;
-      const tex = keep(new THREE.Texture(img)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = gl.capabilities.getMaxAnisotropy(); tex.needsUpdate = true;
-      frames[i].mat.map = tex; frames[i].mat.needsUpdate = true; frames[i].on = true;
-    });
-  });
+  const loadShots = async () => {
+    const all = await Promise.all(projects.filter((p) => p.image).map(async (p) => ({ name: p.name, img: await load(p.image) })));
+    for (let i = 0; i < all.length; i++) {
+      if (isDead()) return;
+      const { img } = all[i];
+      if (!img) continue;
+      const tex = keep(new THREE.Texture(img)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.needsUpdate = true;
+      gl.initTexture(tex); // one upload at a time, spread out
+      frames[i].mat.map = tex; frames[i].on = true;
+      await breathe();
+    }
+    data.shots = all.filter((x) => x.img); painted = '';
+  };
 
   const scenes = [...document.querySelectorAll('[data-scene]')].map((el) => ({ ...SCENES[el.dataset.scene], el, slot: el.querySelector('.slot') }));
   const halo = document.querySelector('.backdrop i');
   const caption = document.querySelector('[data-now]');
-  // The lid opens once the intro curtain is gone.
-  const curtain = document.documentElement.classList.contains('intro-seen') ? 0.15 : Math.max(0.15, 1.75 - performance.now() / 1000);
+  let W = 0; let H = 0; let raf = 0; let last = 0; let t = 0; let curtain = 0.1; let sy = window.scrollY; let drawn = true; let painted = ''; let shown = ''; let since = 0; let active = 0;
+  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; gl.setPixelRatio(sharp * LEVELS[level]); gl.setSize(W, H, false); };
 
-  let W = 0; let H = 0; let raf = 0; let last = performance.now(); let t = 0; let drawn = true; let painted = ''; let shown = ''; let since = 0; let active = 0;
-  const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; gl.setSize(W, H, false); };
-  const ro = new ResizeObserver(resize); ro.observe(canvas); resize();
+  // Slot positions are measured once and then worked out from the scroll position,
+  // so scrolling never forces the browser to lay the page out again.
+  let spotsOnPage = [];
+  const measure = () => {
+    const y = window.scrollY;
+    spotsOnPage = scenes.map(({ el, slot }) => {
+      const shot = el.querySelector('.shot'); const sticky = shot && getComputedStyle(shot).position === 'sticky';
+      const e = el.getBoundingClientRect(); const s = slot.getBoundingClientRect(); const r = sticky ? shot.getBoundingClientRect() : e;
+      return { top: e.top + y, tall: e.height, hold: sticky ? Math.max(0, e.height - r.height) : 0, off: s.top - r.top, left: s.left, width: s.width, height: s.height };
+    });
+  };
+  const place = (m) => {
+    const top = m.top - sy + clamp(sy - m.top, 0, m.hold) + m.off;
+    return { top, bottom: top + m.height, left: m.left, width: m.width, height: m.height };
+  };
+  let due = 0;
+  const ro = new ResizeObserver(() => { clearTimeout(due); due = setTimeout(() => { resize(); measure(); }, 60); });
+  ro.observe(canvas); ro.observe(document.getElementById('main')); resize(); measure();
+
+  // Quality guard: if frames keep arriving late, draw fewer pixels, then drop the reflection.
+  let late = 0; let seenFrames = 0;
+  const guard = (ms) => {
+    if (ms > 120) return;
+    late += ms; seenFrames += 1;
+    if (seenFrames < 50) return;
+    if (late / seenFrames > 20.5 && level < LEVELS.length - 1) { level += 1; resize(); }
+    late = 0; seenFrames = 0;
+  };
 
   const turn = { y: 0, x: 0, vy: 0, vx: 0 };
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-  let drag = null;
+  let drag = null; let haloDone = false;
   const probe = new THREE.Vector3();
   const down = (e) => { if (e.target.classList?.contains('slot')) { drag = [e.clientX, e.clientY]; e.target.classList.add('is-held'); } };
   const move = (e) => {
@@ -241,11 +292,15 @@ function start(THREE, canvas, icons, projects) {
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', up);
 
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
-    const dt = clamp((now - last) / 1000, 0, 0.05); // the first frame can predate `last`
+    const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0;
+    if (last && t > 1) guard(now - last);
     last = now;
-    const boxes = scenes.map((s) => s.slot.getBoundingClientRect());
+    // Follow the scroll with a touch of inertia, which evens out mouse-wheel steps.
+    const goal = window.scrollY; sy = coarse || Math.abs(goal - sy) > H * 1.5 ? goal : mix(sy, goal, 1 - Math.exp(-dt * 16));
+    const boxes = spotsOnPage.map(place);
     if (!boxes.some((b) => b.bottom > -H * 0.6 && b.top < H * 1.1)) {
       if (drawn) { gl.clear(); drawn = false; }
       return;
@@ -264,20 +319,20 @@ function start(THREE, canvas, icons, projects) {
     const px = mix(unit(a, from), unit(b, to), g); // screen pixels per world unit
 
     // How far through its section each shot is: drives the slow push-in and drift.
-    const through = (d) => { const r = d.el.getBoundingClientRect(); return r.height > H * 1.15 ? clamp(-r.top / (r.height - H)) : 0.5; };
+    const through = (d) => { const m = spotsOnPage[scenes.indexOf(d)]; return m.tall > H * 1.15 ? clamp((sy - m.top) / (m.tall - H)) : 0.5; };
     const pa = through(from); const pb = through(to); const shot = mix(pa, pb, g);
 
     // Opening shot: start close on the screen, then pull back as the lid opens.
     const opening = still ? 1 : smooth(clamp((t - curtain) / 1.9));
-    const dolly = (still ? 1 : 1.05 - shot * 0.1) * mix(0.72, 1, opening) * (1 + Math.sin(Math.PI * g) * 0.16);
+    const dolly = (still ? 1 : 1.05 - shot * 0.1) * mix(0.72, 1, opening) * (1 + Math.sin(Math.PI * g) * 0.1);
     const dist = (H * dolly) / (px * 2 * Math.tan(Math.PI / 12));
-    const rise = clamp(0.15 + turn.x + mouse.sy * 0.18 + Math.sin(Math.PI * g) * 0.22, 0.02, 1);
+    const rise = clamp(0.15 + turn.x + mouse.sy * 0.18 + Math.sin(Math.PI * g) * 0.12, 0.02, 1);
     cam.aspect = W / H;
     cam.position.set(0, Math.sin(rise) * dist, Math.cos(rise) * dist); cam.lookAt(0, 0, 0);
     // Point the camera so the group lands exactly on the slot.
     cam.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
-    halo.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%) scale(${0.9 + opening * 0.25 - Math.sin(Math.PI * g) * 0.2})`;
-    halo.style.opacity = opening;
+    halo.style.transform = `translate3d(${cx}px, ${cy}px, 0) translate(-50%, -50%) scale(${(0.9 + opening * 0.25 - Math.sin(Math.PI * g) * 0.2) * 4})`;
+    if (opening < 1 || !haloDone) { halo.style.opacity = opening; haloDone = opening === 1; }
 
     if (!drag) {
       turn.y += turn.vy; turn.x = clamp(turn.x + turn.vx, -0.13, 0.7);
@@ -300,7 +355,8 @@ function start(THREE, canvas, icons, projects) {
       const s = same && from.device === name ? 1 : clamp((from.device === name ? 1 - f * 2 : 0) + (to.device === name ? f * 2 - 1 : 0));
       d.visible = s > 0.01; d.scale.setScalar(Math.max(0.01, smooth(s)));
     }
-    if (!same) root.rotation.y += (1 - Math.abs(f * 2 - 1)) * (f > 0.5 ? -1.6 : 1.6) * calm;
+    if (!same) root.rotation.y += (1 - Math.abs(f * 2 - 1)) * (f > 0.5 ? -0.9 : 0.9) * calm;
+    glow.intensity = laptop.visible ? 6 * laptop.scale.x : 0;
     if (reel.visible) {
       const last = frames.length - 1; const want = (to.device === 'reel' ? pb : pa) * last;
       const i = Math.floor(want); const held = i + smooth(clamp((want - i - 0.25) / 0.5));
@@ -314,14 +370,14 @@ function start(THREE, canvas, icons, projects) {
       });
     }
 
-    // Repaint the visible screen: 30 times a second, or only when it changes.
+    // Repaint the visible screen 20 times a second, or only when it changes.
     if (here.screen) {
       if (here.screen !== shown) { shown = here.screen; since = t; painted = ''; }
       const local = still ? REST[shown] : Math.max(0, t - since - (shown === 'projects' ? 1 : 0.3));
-      let stamp = Math.floor(local * 30);
+      let stamp = Math.floor(local * (level > 1 ? 12 : 20));
       if (shown === 'projects') {
         const at = local / screens.SHOW; const i = Math.floor(at);
-        if ((at - i) * screens.SHOW < screens.SHOW - 0.8) stamp = `still-${i}`;
+        stamp = (at - i) * screens.SHOW < screens.SHOW - 0.8 ? `still-${i}` : Math.floor(local * 40);
         const now = data.shots[Math.round(at - 0.4) % (data.shots.length || 1)]?.name;
         if (caption && now && caption.textContent !== now) caption.textContent = now;
       }
@@ -349,16 +405,39 @@ function start(THREE, canvas, icons, projects) {
     fade.uniforms.k.value = W < 1024 ? 0.16 : 0.28;
     fade.uniforms.base.value = probe.set(0, ground, 0.9).project(cam).y;
     gl.clear();
-    world.scale.y = -1; world.position.y = 2 * ground; gl.render(scene, cam);
-    gl.render(fadeScene, fadeCam); gl.clearDepth();
+    const below = Math.ceil(clamp((fade.uniforms.base.value + 1) / 2) * H) + 2; // only the strip under the floor line
+    if (level < 2 && below > 2) {
+      gl.setScissorTest(true); gl.setScissor(0, 0, W, below);
+      world.scale.y = -1; world.position.y = 2 * ground; gl.render(scene, cam);
+      gl.render(fadeScene, fadeCam); gl.clearDepth();
+      gl.setScissorTest(false);
+    }
     world.scale.y = 1; world.position.y = 0; gl.render(scene, cam);
   };
-  raf = requestAnimationFrame(frame);
-
-  return () => {
-    cancelAnimationFrame(raf); ro.disconnect();
+  cleanup = () => {
+    cancelAnimationFrame(raf); clearTimeout(due); ro.disconnect();
     window.removeEventListener('pointerdown', down); window.removeEventListener('pointermove', move);
     window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
-    trash.forEach((x) => x.dispose()); gl.dispose();
   };
+
+  // Compile every shader and upload every texture before anything moves, so no
+  // section pays for them the first time it scrolls into view.
+  await breathe();
+  await gl.compileAsync(scene, cam);
+  if (isDead()) return;
+  for (const tex of papers) { gl.initTexture(tex); await breathe(); }
+  if (isDead()) return;
+  const shownNow = Object.values(badges).map((m) => [m, m.visible]);
+  shownNow.forEach(([m]) => { m.visible = true; });
+  scene.traverse((o) => { o.frustumCulled = false; });
+  gl.setViewport(0, 0, 4, 4); gl.clear(); gl.render(scene, cam); gl.render(fadeScene, fadeCam);
+  scene.traverse((o) => { o.frustumCulled = true; });
+  shownNow.forEach(([m, v]) => { m.visible = v; });
+  resize(); measure(); gl.clear();
+
+  // On a first visit the lid opens as the intro bars part.
+  if (!document.documentElement.classList.contains('intro-seen')) curtain = Math.max(0.1, 1 - performance.now() / 1000);
+  canvas.classList.add('is-ready');
+  raf = requestAnimationFrame(frame);
+  loadShots();
 }
