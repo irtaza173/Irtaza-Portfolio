@@ -224,7 +224,7 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   const data = { shots: [], photo: null, person: personalInfo };
   const load = (src) => new Promise((ok) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => i.decode().then(() => ok(i), () => ok(i)); i.onerror = () => ok(null); i.src = src; });
   const paintCard = () => { front.paint(screens.cardFront, 0, data); back.paint(screens.cardBack, 0, data); };
-  paintCard();
+  paintCard(); app.paint(screens.portal, 0.9, data);
   load('/profile-enhanced.webp').then((i) => { data.photo = i; paintCard(); });
   const loadShots = async () => {
     const all = await Promise.all(projects.filter((p) => p.image).map(async (p) => ({ name: p.name, img: await load(p.image) })));
@@ -243,6 +243,7 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   const scenes = [...document.querySelectorAll('[data-scene]')].map((el) => ({ ...SCENES[el.dataset.scene], el, slot: el.querySelector('.slot') }));
   const halo = document.querySelector('.backdrop i');
   const caption = document.querySelector('[data-now]');
+  const hint = caption?.closest('.slot-hint'); let hintSeen = 1;
   let W = 0; let H = 0; let raf = 0; let last = 0; let t = 0; let curtain = 0.1; let sy = window.scrollY; let drawn = true; let painted = ''; let shown = ''; let since = 0; let active = 0;
   const resize = () => { W = canvas.clientWidth; H = canvas.clientHeight; gl.setPixelRatio(sharp * LEVELS[level]); gl.setSize(W, H, false); };
 
@@ -265,13 +266,16 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   const ro = new ResizeObserver(() => { clearTimeout(due); due = setTimeout(() => { resize(); measure(); }, 60); });
   ro.observe(canvas); ro.observe(document.getElementById('main')); resize(); measure();
 
-  // Quality guard: if frames keep arriving late, draw fewer pixels, then drop the reflection.
-  let late = 0; let seenFrames = 0;
+  // Quality guard: only a device that is late on most frames, for two stretches
+  // in a row, gets fewer pixels and then no reflection. One hiccup changes nothing.
+  let late = 0; let seenFrames = 0; let slow = 0;
   const guard = (ms) => {
     if (ms > 120) return;
-    late += ms; seenFrames += 1;
-    if (seenFrames < 50) return;
-    if (late / seenFrames > 20.5 && level < LEVELS.length - 1) { level += 1; resize(); }
+    if (ms > 22) late += 1;
+    seenFrames += 1;
+    if (seenFrames < 60) return;
+    slow = late > 33 ? slow + 1 : 0;
+    if (slow > 1 && level < LEVELS.length - 1) { level += 1; slow = 0; resize(); }
     late = 0; seenFrames = 0;
   };
 
@@ -352,10 +356,19 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
     const shut = same ? Math.sin(Math.PI * g) : 0;
     lid.rotation.x = mix(Math.PI / 2, -0.24, opening * (1 - shut));
     for (const [name, d] of Object.entries(devices)) {
-      const s = same && from.device === name ? 1 : clamp((from.device === name ? 1 - f * 2 : 0) + (to.device === name ? f * 2 - 1 : 0));
-      d.visible = s > 0.01; d.scale.setScalar(Math.max(0.01, smooth(s)));
+      // Different devices pass each other: one turns away to the left as the next arrives from the right.
+      const out = from.device === name; const into = to.device === name;
+      const s = out && into ? 1 : out ? clamp(1 - f / 0.8) : into ? clamp((f - 0.2) / 0.8) : 0;
+      const away = out && into ? 0 : 1 - smooth(s);
+      d.visible = s > 0.01; d.scale.setScalar(Math.max(0.01, 1 - (1 - s) * (1 - s)));
+      // The reel is wide, so it rises from below and stays clear of the copy.
+      d.position.set((out ? -1.9 : name === 'reel' ? 0.3 : 1.9) * away, name === 'reel' ? -1.5 * away : 0, 0);
+      d.rotation.y = (out ? 0.8 : -0.8) * away * calm;
     }
-    if (!same) root.rotation.y += (1 - Math.abs(f * 2 - 1)) * (f > 0.5 ? -0.9 : 0.9) * calm;
+    if (hint) {
+      const seen = n ? 0 : 1 - clamp(f * 5);
+      if (seen !== hintSeen) { hintSeen = seen; hint.style.opacity = seen; }
+    }
     glow.intensity = laptop.visible ? 6 * laptop.scale.x : 0;
     if (reel.visible) {
       const last = frames.length - 1; const want = (to.device === 'reel' ? pb : pa) * last;
@@ -373,7 +386,7 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
     // Repaint the visible screen 20 times a second, or only when it changes.
     if (here.screen) {
       if (here.screen !== shown) { shown = here.screen; since = t; painted = ''; }
-      const local = still ? REST[shown] : Math.max(0, t - since - (shown === 'projects' ? 1 : 0.3));
+      const local = still ? REST[shown] : Math.max(0, t - since + (shown === 'projects' ? -1 : 0.9));
       let stamp = Math.floor(local * (level > 1 ? 12 : 20));
       if (shown === 'projects') {
         const at = local / screens.SHOW; const i = Math.floor(at);
@@ -387,7 +400,7 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
     // Logos always face the visitor.
     for (const name of used) {
       const i = from.logos.indexOf(name); const j = to.logos.indexOf(name); const m = badges[name];
-      const wa = i < 0 ? 0 : 1 - (j < 0 ? clamp(f * 2) : g); const wb = j < 0 ? 0 : i < 0 ? clamp(f * 2 - 1) : g;
+      const wa = i < 0 ? 0 : 1 - (j < 0 ? smooth(clamp(f * 3)) : g); const wb = j < 0 ? 0 : i < 0 ? smooth(clamp(f * 3 - 2)) : g;
       const k = (wa + wb) * (still ? 1 : smooth(clamp((t - curtain - 0.9 - Math.max(i, 0) * 0.12) / 0.6)));
       m.visible = k > 0.01; if (!m.visible) continue;
       const p = i < 0 ? spots(to)[j] : spots(from)[i]; const q = j < 0 ? p : spots(to)[j]; const e = i < 0 ? 1 : g;

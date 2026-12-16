@@ -23,6 +23,9 @@ export default function OpenSource() {
   const [filter, setFilter] = useState('All');
   const filters = useMemo(() => ['All', ...new Set(projects.map((p) => p.stack))], [projects]);
   const list = useMemo(() => (filter === 'All' ? projects : projects.filter((p) => p.stack === filter)), [filter, projects]);
+  // The first project leads; the last one fills its row when it would sit alone.
+  const lead = filter === 'All' ? 1 : 0;
+  const isWide = (i) => i < lead || (i === list.length - 1 && (list.length - lead) % 2 === 1);
   const liveCount = projects.filter((p) => p.live).length;
 
   return (
@@ -65,7 +68,7 @@ export default function OpenSource() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 0.3 }}
-                className={`project ${index === 0 && filter === 'All' ? 'is-featured' : ''}`}
+                className={`project ${isWide(index) ? 'is-featured' : ''}`}
               >
                 <a
                   href={p.live ?? p.github}
@@ -81,10 +84,12 @@ export default function OpenSource() {
                   ) : (
                     <span className="shot-placeholder">{p.name}</span>
                   )}
-                  {p.isNew && <span className="new-badge">New</span>}
                 </a>
                 <div className="project-body">
-                  <span className="project-meta">{p.subtitle}</span>
+                  <span className="project-meta">
+                    {p.subtitle}
+                    {p.isNew && <span className="new-badge">New</span>}
+                  </span>
                   <h3 className="display-md">{p.name}</h3>
                   <p className="project-desc">{p.description}</p>
                   <div className="project-tags">
