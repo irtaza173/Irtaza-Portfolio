@@ -1,5 +1,5 @@
 'use client';
-import { aboutSections } from '@/data/resume';
+import { aboutSections, education, certifications } from '@/data/resume';
 
 export default function About() {
   return (
@@ -23,6 +23,8 @@ export default function About() {
             <div><dt>Based in</dt><dd>Islamabad, Pakistan</dd></div>
             <div><dt>Languages</dt><dd>English, Urdu</dd></div>
             <div><dt>Cloud</dt><dd>AWS, Azure</dd></div>
+            <div><dt>Education</dt><dd>{education.degree}, {education.institution} ({education.period})</dd></div>
+            <div><dt>Certifications</dt><dd>{certifications.length} {certifications[0].issuer} courses: .NET Core with React and Angular</dd></div>
           </dl>
         </div>
       </div>

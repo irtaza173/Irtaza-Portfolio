@@ -21,15 +21,18 @@ const untilt = (e) => {
 export default function OpenSource() {
   const { projects, source } = useProjects();
   const [filter, setFilter] = useState('All');
+  const [all, setAll] = useState(false);
   const filters = useMemo(() => ['All', ...new Set(projects.map((p) => p.stack))], [projects]);
   const list = useMemo(() => (filter === 'All' ? projects : projects.filter((p) => p.stack === filter)), [filter, projects]);
   // The first project leads; the last one fills its row when it would sit alone.
   const lead = filter === 'All' ? 1 : 0;
-  const isWide = (i) => i < lead || (i === list.length - 1 && (list.length - lead) % 2 === 1);
+  // Show four at first, so the section stays short; the rest are one tap away.
+  const shown = all ? list : list.slice(0, 3 + lead);
+  const isWide = (i) => i < lead || (i === shown.length - 1 && (shown.length - lead) % 2 === 1);
   const liveCount = projects.filter((p) => p.live).length;
 
   return (
-    <section id="all-projects" className="section">
+    <section id="projects" className="section">
       <div className="wrap">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-12">
           <div className="max-w-2xl">
@@ -60,7 +63,7 @@ export default function OpenSource() {
 
         <motion.div layout className="project-grid">
           <AnimatePresence mode="popLayout" initial={false}>
-            {list.map((p, index) => (
+            {shown.map((p, index) => (
               <motion.article
                 key={p.name}
                 layout
@@ -117,6 +120,14 @@ export default function OpenSource() {
             ))}
           </AnimatePresence>
         </motion.div>
+
+        {shown.length < list.length && (
+          <div className="mt-8">
+            <button type="button" className="btn btn-line" onClick={() => setAll(true)}>
+              Show all {list.length} projects
+            </button>
+          </div>
+        )}
 
         <p className="mt-10 muted">
           More on <a href={personalInfo.github} target="_blank" rel="noopener noreferrer" className="text-link">github.com/irtaza173</a>

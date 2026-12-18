@@ -22,15 +22,13 @@ const SCENES = {
   reel: { device: 'reel', fit: 4.1, logos: [] },
   contact: { device: 'card', fit: 4.7, logos: ['GitHub', 'LinkedIn'] },
 };
-/** Height of the reflecting floor under each device. */
-const FLOOR = { laptop: -1.24, phone: -2.06, reel: -1.16, card: -1.4 };
 const used = [...new Set(Object.values(SCENES).flatMap((s) => s.logos))];
 /** A good still moment of each screen, for reduced motion. */
 const REST = { projects: 0, repos: 6, build: 6, release: 7.5, portal: 3 };
 
 /** Where logo n of a scene floats around the device. */
 const SPOTS = {
-  hero: [[-2.15, 0.95, -0.3], [2.15, 1.05, -0.3], [2.2, 0.15, 0], [-2.05, -0.02, 0], [2.22, -0.75, 0]],
+  hero: [[-2.15, 0.95, -0.3], [2.0, 1.05, -0.3], [2.0, 0.15, 0], [-2.05, -0.02, 0], [2.02, -0.75, 0]],
   laptop: [[-2.2, 0.35, 0.5], [2.2, 0.85, -0.2], [2.4, -0.35, 0.5]],
   phone: [[-1.75, 0.9, 0.3], [1.75, -0.4, 0.5]],
   card: [[-2.25, 1.45, -0.4], [2.2, -0.95, 0.5]],
@@ -81,7 +79,7 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   // Start at a resolution any laptop can hold; `frame` lowers it if the device struggles.
-  const sharp = Math.min(window.devicePixelRatio || 1, window.matchMedia('(pointer: coarse)').matches ? 1.5 : 1.25);
+  const sharp = Math.min(window.devicePixelRatio || 1, 1.25);
   const LEVELS = [1, 0.85, 0.7];
   let level = 0;
   gl.setPixelRatio(sharp);
@@ -114,17 +112,8 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   light('#c9b8ff', 3, 6, 2, -3);
   const glow = new THREE.PointLight('#b9a8ff', 6, 6, 1.6);
 
-  // `world` is drawn twice: upside down for the reflection, then the right way up.
+  // `world` holds everything that is drawn.
   const world = new THREE.Group(); scene.add(world);
-  const fadeScene = new THREE.Scene(); const fadeCam = new THREE.Camera();
-  const fade = keep(new THREE.ShaderMaterial({
-    uniforms: { base: { value: 0 }, k: { value: 0.3 } }, transparent: true, depthTest: false, depthWrite: false,
-    // Multiplies what is already on the canvas, so the reflection melts into the page.
-    blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.SrcAlphaFactor,
-    vertexShader: 'varying float y; void main(){ y = position.y; gl_Position = vec4(position.xy, 0., 1.); }',
-    fragmentShader: 'varying float y; uniform float base; uniform float k; void main(){ gl_FragColor = vec4(0., 0., 0., k * pow(clamp(1. - (base - y) / .42, 0., 1.), 1.8)); }',
-  }));
-  const veil = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), fade); veil.frustumCulled = false; fadeScene.add(veil);
 
   /* ── helpers ── */
   const rounded = (w, h, r) => {
@@ -194,7 +183,8 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   // The reel: every project screenshot as a screen of its own.
   const reel = new THREE.Group(); root.add(reel);
   const blank = keep(new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1)); blank.colorSpace = THREE.SRGBColorSpace; blank.needsUpdate = true;
-  const frames = projects.filter((p) => p.image).map((p) => {
+  const hasReel = !!document.querySelector('[data-scene="reel"]');
+  const frames = (hasReel ? projects.filter((p) => p.image) : []).map((p) => {
     const m = new THREE.Group(); m.add(slab(3.3, 2.09, 0.07, 0.09, metal));
     const mat = keep(new THREE.MeshBasicMaterial({ map: blank, color: '#2a2148', toneMapped: false }));
     const pic = face(3.2, 2, 0.06, mat); pic.position.z = 0.038; m.add(pic); reel.add(m);
@@ -234,7 +224,7 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
       if (!img) continue;
       const tex = keep(new THREE.Texture(img)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.needsUpdate = true;
       gl.initTexture(tex); // one upload at a time, spread out
-      frames[i].mat.map = tex; frames[i].on = true;
+      if (frames[i]) { frames[i].mat.map = tex; frames[i].on = true; }
       await breathe();
     }
     data.shots = all.filter((x) => x.img); painted = '';
@@ -282,7 +272,6 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   const turn = { y: 0, x: 0, vy: 0, vx: 0 };
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   let drag = null; let haloDone = false;
-  const probe = new THREE.Vector3();
   const down = (e) => { if (e.target.classList?.contains('slot')) { drag = [e.clientX, e.clientY]; e.target.classList.add('is-held'); } };
   const move = (e) => {
     if (e.pointerType === 'mouse') { mouse.x = e.clientX / W - 0.5; mouse.y = e.clientY / H - 0.5; }
@@ -296,14 +285,13 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   window.addEventListener('pointerup', up);
   window.addEventListener('pointercancel', up);
 
-  const coarse = window.matchMedia('(pointer: coarse)').matches;
   const frame = (now) => {
     raf = requestAnimationFrame(frame);
     const dt = last ? clamp((now - last) / 1000, 0, 0.05) : 0;
     if (last && t > 1) guard(now - last);
     last = now;
-    // Follow the scroll with a touch of inertia, which evens out mouse-wheel steps.
-    const goal = window.scrollY; sy = coarse || Math.abs(goal - sy) > H * 1.5 ? goal : mix(sy, goal, 1 - Math.exp(-dt * 16));
+    // Follow the scroll exactly, so the 3D never trails behind the page.
+    sy = window.scrollY;
     const boxes = spotsOnPage.map(place);
     if (!boxes.some((b) => b.bottom > -H * 0.6 && b.top < H * 1.1)) {
       if (drawn) { gl.clear(); drawn = false; }
@@ -410,22 +398,12 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
       m.scale.setScalar(Math.max(0.01, k));
     }
 
-    // Reflection first, faded out downwards, then the real thing on top.
-    const ground = mix(FLOOR[from.device], FLOOR[to.device], g);
     gl.toneMappingExposure = mix(0.15, 1.05, opening);
     key.intensity = mix(0, 2.2, opening);
     cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-    fade.uniforms.k.value = W < 1024 ? 0.16 : 0.28;
-    fade.uniforms.base.value = probe.set(0, ground, 0.9).project(cam).y;
     gl.clear();
-    const below = Math.ceil(clamp((fade.uniforms.base.value + 1) / 2) * H) + 2; // only the strip under the floor line
-    if (level < 2 && below > 2) {
-      gl.setScissorTest(true); gl.setScissor(0, 0, W, below);
-      world.scale.y = -1; world.position.y = 2 * ground; gl.render(scene, cam);
-      gl.render(fadeScene, fadeCam); gl.clearDepth();
-      gl.setScissorTest(false);
-    }
-    world.scale.y = 1; world.position.y = 0; gl.render(scene, cam);
+    // One pass only: the mirrored reflection doubled the GPU work on every frame.
+    gl.render(scene, cam);
   };
   cleanup = () => {
     cancelAnimationFrame(raf); clearTimeout(due); ro.disconnect();
@@ -443,13 +421,11 @@ async function start(THREE, canvas, icons, projects, isDead, onStop) {
   const shownNow = Object.values(badges).map((m) => [m, m.visible]);
   shownNow.forEach(([m]) => { m.visible = true; });
   scene.traverse((o) => { o.frustumCulled = false; });
-  gl.setViewport(0, 0, 4, 4); gl.clear(); gl.render(scene, cam); gl.render(fadeScene, fadeCam);
+  gl.setViewport(0, 0, 4, 4); gl.clear(); gl.render(scene, cam);
   scene.traverse((o) => { o.frustumCulled = true; });
   shownNow.forEach(([m, v]) => { m.visible = v; });
   resize(); measure(); gl.clear();
 
-  // On a first visit the lid opens as the intro bars part.
-  if (!document.documentElement.classList.contains('intro-seen')) curtain = Math.max(0.1, 1 - performance.now() / 1000);
   canvas.classList.add('is-ready');
   raf = requestAnimationFrame(frame);
   loadShots();

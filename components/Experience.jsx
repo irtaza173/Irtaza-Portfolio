@@ -76,7 +76,7 @@ export default function Experience() {
                   </p>
                   {parallelTo && <p className="branch-note m-0">Held alongside my role at {parallelTo.company}.</p>}
                   <ul>
-                    {job.highlights.map((item) => (
+                    {job.highlights.slice(0, head ? 3 : 2).map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>

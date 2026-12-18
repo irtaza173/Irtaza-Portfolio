@@ -41,12 +41,6 @@ const offers = [
   ['Monthly care', 'From $400 / month', 'Bug fixes, updates, security patches, monitoring and small features after launch.'],
 ];
 
-const steps = [
-  ['Free 20-min call', 'You explain the problem, I ask questions and suggest an approach.'],
-  ['Clear quote', 'Scope, timeline and a fixed price or weekly rate, in writing.'],
-  ['Weekly demos', 'You see working software every week on a live link, not just status updates.'],
-  ['Handover', 'Source code, docs and deployment are yours. Support is available after launch.'],
-];
 
 export default function Services() {
   const subject = encodeURIComponent('Project enquiry from your portfolio');
@@ -100,15 +94,6 @@ export default function Services() {
           Agencies: I also work white-label as a .NET, Angular and AWS engineer under your brand, on US hours.
         </p>
 
-        <h3 className="display-md mt-16">How we&apos;d work together</h3>
-        <ol className="steps" style={{ marginTop: '1.75rem' }}>
-          {steps.map(([title, text]) => (
-            <li key={title} className="step">
-              <strong>{title}</strong>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
         <p className="muted mt-8">I usually reply within 24 hours.</p>
 
         <ProjectForm />
